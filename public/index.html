@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>CS Dashboard</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    * {
+      scrollbar-width: none;
+      /* Firefox */
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      /* Chrome, Safari */
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f5f5f5;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+    }
+
+    /* LOGIN */
+    #login-page {
+      width: 360px;
+    }
+
+    .login-card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 2px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .login-card h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    .field input:focus {
+      border-color: #111;
+      background: white;
+    }
+
+    .field input::placeholder {
+      color: #bbb;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover {
+      background: #333;
+    }
+
+    #login-error {
+      color: #e53e3e;
+      font-size: 13px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    /* DASHBOARD */
+    #dashboard {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px;
+      background: white;
+      border-right: 1px solid #efefef;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-top {
+      padding: 20px 16px 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .sidebar-brand {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #111;
+    }
+
+    .agent-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .agent-info-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .online-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .online-toggle.online {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #16a34a;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ccc;
+      transition: background 0.2s;
+    }
+
+    .online-toggle.online .online-dot {
+      background: #22c55e;
+    }
+
+    .sidebar-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      min-height: 0;
+    }
+
+    .chat-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 2px;
+    }
+
+    .chat-item:hover {
+      background: #f5f5f5;
+    }
+
+    .chat-item.active {
+      background: #f0f0f0;
+    }
+
+    .chat-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .chat-item-phone {
+      font-size: 13px;
+      font-weight: 500;
+      color: #111;
+    }
+
+    .chat-item-agent {
+      font-size: 11px;
+      color: #aaa;
+      background: #f5f5f5;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .chat-item-preview {
+      font-size: 12px;
+      color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .sidebar-bottom {
+      padding: 12px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 9px;
+      background: transparent;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .logout-btn:hover {
+      border-color: #111;
+      color: #111;
+    }
+
+    /* CHAT AREA */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .chat-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    .chat-main {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #chat-header {
+      padding: 14px 20px;
+      background: white;
+      border-bottom: 1px solid #efefef;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-avatar {
+      width: 38px;
+      height: 38px;
+      background: #111;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .chat-header-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .chat-header-phone {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .chat-header-sub {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 1px;
+    }
+
+    .close-btn {
+      padding: 7px 14px;
+      background: transparent;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .close-btn:hover {
+      border-color: #e53e3e;
+      color: #e53e3e;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: #e0e0e0;
+      border-radius: 2px;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg.agent {
+      align-items: flex-end;
+    }
+
+    .msg.customer {
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      max-width: 60%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .msg.customer .msg-bubble {
+      background: white;
+      border: 1px solid #efefef;
+      color: #111;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.agent .msg-bubble {
+      background: #111;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #ccc;
+      margin-top: 3px;
+      padding: 0 2px;
+    }
+
+    .reply-box {
+      padding: 14px 20px;
+      background: white;
+      border-top: 1px solid #efefef;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .reply-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    .reply-input:focus {
+      border-color: #111;
+      background: white;
+    }
+
+    .reply-input::placeholder {
+      color: #ccc;
+    }
+
+    .send-btn {
+      padding: 10px 18px;
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .send-btn:hover {
+      background: #333;
+    }
+
+    .empty-list {
+      text-align: center;
+      padding: 32px 16px;
+      color: #ccc;
+      font-size: 13px;
+    }
+
+    .chat-item.active-chat {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+    }
+
+    .chat-item.active-chat .chat-item-phone {
+      color: #16a34a;
+    }
+
+    .chat-item.seen-chat {
+      background: #fffbeb;
+      border-left: 3px solid #f59e0b;
+    }
+
+    .chat-item.seen-chat .chat-item-phone {
+      color: #d97706;
+    }
+
+    .date-banner {
+      text-align: center;
+      margin: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-banner::before,
+    .date-banner::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e0e0e0;
+    }
+
+    .date-banner span {
+      font-size: 11px;
+      color: #aaa;
+      background: #fafafa;
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: 1px solid #e0e0e0;
+      white-space: nowrap;
+    }
+
+    /* Loading Screen */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 9999;
+    }
+
+    .loader {
+      width: 36px;
+      height: 36px;
+      border: 3px solid #f0f0f0;
+      border-top-color: #111;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #loading-screen p {
+      font-size: 13px;
+      color: #aaa;
+      font-weight: 500;
+    }
+
+    /* Logout Modal */
+    #logout-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 340px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111;
+    }
+
+    .modal-card p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .modal-warning {
+      background: #fff8f0;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #c2410c;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .modal-btn.cancel {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      color: #555;
+    }
+
+    .modal-btn.cancel:hover {
+      background: #ebebeb;
+    }
+
+    .modal-btn.confirm {
+      background: #111;
+      border: 1px solid #111;
+      color: white;
+    }
+
+    .modal-btn.confirm:hover {
+      background: #333;
+    }
+
+    .chat-item.new-customer {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+    }
+
+    .chat-item.new-customer .chat-item-phone {
+      color: #16a34a;
+    }
+
+    .chat-item.assigned-chat {
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .chat-item.assigned-chat .chat-item-phone {
+      color: #1d4ed8;
+    }
+
+    .chat-item.assigned-chat {
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .navbar {
+      width: 56px;
+      background: #f5f5f5;
+      border-right: 1px solid #efefef;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 18px;
+      color: #aaa;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: #ebebeb;
+      color: #111;
+    }
+
+    .nav-btn.active {
+      background: #111;
+      color: white;
+    }
+
+    .nav-btn span {
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    /* Broadcast */
+    .broadcast-area {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      background: #fafafa;
+      padding: 28px;
+      overflow-y: auto;
+    }
+
+    .broadcast-area h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111;
+    }
+
+    .broadcast-area p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .broadcast-section {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .broadcast-section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 14px;
+    }
+
+    .recipient-options {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .recipient-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .recipient-btn.selected {
+      border-color: #111;
+      background: #111;
+      color: white;
+    }
+
+    .customer-checklist {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .customer-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 13px;
+      color: #333;
+    }
+
+    .customer-check-item:hover {
+      background: #f5f5f5;
+    }
+
+    .customer-check-item input {
+      cursor: pointer;
+    }
+
+    .broadcast-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      height: 120px;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    .broadcast-textarea:focus {
+      border-color: #111;
+      background: white;
+    }
+
+    .broadcast-textarea::placeholder {
+      color: #ccc;
+    }
+
+    .broadcast-send-btn {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    .broadcast-send-btn:hover {
+      background: #333;
+    }
+
+    .broadcast-send-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .broadcast-result {
+      font-size: 13px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .broadcast-result.success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    .broadcast-result.error {
+      background: #fff1f2;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
+    }
+
+    .agents-area {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      background: #fafafa;
+      padding: 28px;
+      overflow-y: auto;
+    }
+
+    .agents-area h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111;
+    }
+
+    .agents-area p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .agent-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .agent-card-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-avatar {
+      width: 38px;
+      height: 38px;
+      background: #f0f0f0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #555;
+    }
+
+    .agent-card-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111;
+    }
+
+    .agent-card-meta {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .agent-status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .deactivate-btn {
+      padding: 7px 14px;
+      background: transparent;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .deactivate-btn:hover {
+      border-color: #e53e3e;
+      color: #e53e3e;
+      background: #fff5f5;
+    }
+
+    .deactivated-tag {
+      font-size: 12px;
+      color: #aaa;
+      background: #f5f5f5;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    /* Deactivate Modal */
+    #deactivate-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .deactivate-modal-card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 380px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .deactivate-modal-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .deactivate-modal-card p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .reassign-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 20px;
+      background: #fafafa;
+    }
+
+    .deactivate-modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Add Agent Bar */
+    .add-agent-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: white;
+      border: 1px dashed #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #888;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .add-agent-bar:hover {
+      border-color: #111;
+      color: #111;
+      background: #fafafa;
+    }
+
+    .add-agent-icon {
+      width: 36px;
+      height: 36px;
+      background: #f0f0f0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background 0.15s;
+    }
+
+    .add-agent-bar:hover .add-agent-icon {
+      background: #111;
+      color: white;
+    }
+
+    /* Add/Delete Agent Modal */
+    #add-agent-modal,
+    #delete-agent-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+      background: #fafafa;
+      transition: border-color 0.2s;
+    }
+
+    .modal-input:focus {
+      border-color: #111;
+      background: white;
+    }
+
+    .modal-input::placeholder {
+      color: #ccc;
+    }
+
+    .modal-error {
+      color: #e53e3e;
+      font-size: 12px;
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .image-btn {
+      width: 38px;
+      height: 38px;
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .image-btn:hover {
+      background: #ebebeb;
+    }
+
+    .image-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .msg-image {
+      max-width: 240px;
+      max-height: 240px;
+      border-radius: 10px;
+      cursor: pointer;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="login-page">
+    <div class="login-card">
+      <h2>CS Dashboard</h2>
+      <p>Sign in to your account</p>
+      <div id="login-error"></div>
+      <div class="field"><input type="text" id="username" placeholder="Username" /></div>
+      <div class="field"><input type="password" id="password" placeholder="Password" /></div>
+      <button class="login-btn" onclick="login()">Sign in</button>
+    </div>
+  </div>
+
+  <div id="dashboard">
+    <div class="layout">
+      <div class="navbar" id="navbar">
+        <button class="nav-btn active" id="nav-chat" onclick="switchTab('chat')">
+          💬
+          <span>Chat</span>
+        </button>
+        <button class="nav-btn" id="nav-broadcast" onclick="switchTab('broadcast')">
+          📢
+          <span>Blast</span>
+        </button>
+        <button class="nav-btn" id="nav-agents" onclick="switchTab('agents')" style="display:none;">
+          👥
+          <span>Agents</span>
+        </button>
+      </div>
+      <div class="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-brand">
+            CS Dashboard
+            <button onclick="refreshPage()" style="
+    float: right;
+    background: transparent;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #888;
+    font-family: inherit;
+  ">↻</button>
+          </div>
+          <div class="agent-info">
+            <div class="agent-info-name" id="agent-name"></div>
+            <div class="online-toggle" id="online-toggle" onclick="toggleOnline()">
+              <div class="online-dot"></div>
+              <span id="online-label">Offline</span>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar-list" id="chat-list">
+          <div class="empty-list">No conversations</div>
+        </div>
+        <div class="sidebar-bottom">
+          <button class="logout-btn" onclick="logout()">Sign out</button>
+        </div>
+      </div>
+
+      <div class="chat-area">
+        <div class="chat-empty" id="chat-empty">Select a conversation</div>
+        <div class="chat-main" id="chat-main">
+          <div id="chat-header">
+            <div class="chat-header-info">
+              <div class="chat-avatar" id="chat-avatar">?</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="chat-header-name" id="chat-phone"></div>
+                  <button id="edit-name-btn" onclick="openEditNameModal()" style="
+          background: transparent;
+          border: none;
+          font-size: 12px;
+          color: #aaa;
+          cursor: pointer;
+          padding: 2px 6px;
+          border-radius: 4px;
+        ">✏️</button>
+                </div>
+                <div class="chat-header-sub" id="chat-sub"></div>
+              </div>
+            </div>
+            <button class="close-btn" id="close-btn" onclick="closeChat()">Close chat</button>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="reply-box" id="reply-box">
+            <input type="file" id="image-input" accept="image/*" style="display:none;" onchange="handleImageSelect()" />
+
+            <div id="image-preview"
+              style="display:none; align-items:center; gap:8px; padding:8px 14px; background:#f5f5f5; border-radius:10px; margin-right:8px;">
+              <img id="image-preview-img" style="width:40px; height:40px; border-radius:6px; object-fit:cover;" />
+              <span style="font-size:12px; color:#555;">Image ready</span>
+              <span onclick="cancelImage()" style="font-size:16px; cursor:pointer; color:#aaa;">✕</span>
+            </div>
+
+            <button class="image-btn" id="image-btn"
+              onclick="document.getElementById('image-input').click()">🖼️</button>
+            <input class="reply-input" id="reply-input" placeholder="Type a message..." />
+            <button class="send-btn" onclick="sendReply()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="broadcast-area" id="broadcast-area">
+        <h2>📢 Broadcast</h2>
+        <p>Send a message to your customers all at once.</p>
+
+        <div class="broadcast-section">
+          <h3>Recipients</h3>
+          <div class="recipient-options">
+            <button class="recipient-btn selected" id="btn-all" onclick="selectRecipient('all')">All Customers</button>
+            <button class="recipient-btn" id="btn-some" onclick="selectRecipient('some')">Select Customers</button>
+          </div>
+          <div class="customer-checklist" id="customer-checklist"></div>
+        </div>
+
+        <div class="broadcast-section">
+          <h3>Message</h3>
+          <textarea class="broadcast-textarea" id="broadcast-msg"
+            placeholder="Type your broadcast message here..."></textarea>
+        </div>
+
+        <button class="broadcast-send-btn" onclick="sendBroadcast()">Send Broadcast</button>
+        <div class="broadcast-result" id="broadcast-result"></div>
+      </div>
+
+
+      <div class="agents-area" id="agents-area">
+        <h2>👥 Manage Agents</h2>
+        <p>Deactivate agents and reassign their chats to another agent.</p>
+        <div id="agents-list"></div>
+      </div>
+
+
+      <div id="deactivate-modal">
+        <div class="deactivate-modal-card">
+          <h3>Deactivate Agent</h3>
+          <p id="deactivate-desc">This action is permanent. All chats will be reassigned.</p>
+          <select class="reassign-select" id="reassign-select"></select>
+          <div class="deactivate-modal-actions">
+            <button class="modal-btn cancel" onclick="closeDeactivateModal()">Cancel</button>
+            <button class="modal-btn confirm" style="background:#e53e3e; border-color:#e53e3e;"
+              onclick="confirmDeactivate()">Deactivate</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="add-agent-modal">
+        <div class="modal-card">
+          <h3>Add New Agent</h3>
+          <p>Enter the details for the new agent account.</p>
+          <input class="modal-input" type="text" id="new-agent-name" placeholder="Full name" />
+          <input class="modal-input" type="text" id="new-agent-username" placeholder="Username" />
+          <input class="modal-input" type="password" id="new-agent-password" placeholder="Password" />
+          <div class="modal-error" id="add-agent-error"></div>
+          <div class="modal-actions">
+            <button class="modal-btn cancel" onclick="closeAddAgentModal()">Cancel</button>
+            <button class="modal-btn confirm" onclick="confirmAddAgent()">Add Agent</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="edit-name-modal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:center;">
+        <div class="modal-card">
+          <h3>Save Contact</h3>
+          <p>Add a name for this customer.</p>
+          <input class="modal-input" type="text" id="contact-name-input" placeholder="Enter customer name" />
+          <div class="modal-actions">
+            <button class="modal-btn cancel" onclick="closeEditNameModal()">Cancel</button>
+            <button class="modal-btn confirm" onclick="confirmEditName()">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="delete-agent-modal">
+        <div class="modal-card">
+          <h3>Delete Agent</h3>
+          <p id="delete-agent-desc">This will permanently delete this agent account.</p>
+          <div class="modal-warning" id="delete-warning" style="display:block;">
+            ⚠️ This action cannot be undone.
+          </div>
+          <div class="modal-actions" style="margin-top:16px;">
+            <button class="modal-btn cancel" onclick="closeDeleteAgentModal()">Cancel</button>
+            <button class="modal-btn confirm" style="background:#e53e3e; border-color:#e53e3e;"
+              onclick="confirmDeleteAgent()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-screen">
+    <div class="loader"></div>
+    <p>Loading...</p>
+  </div>
+  <div id="logout-modal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:center;">
+    <div class="modal-card">
+      <h3>Sign out</h3>
+      <p>Are you sure you want to sign out?</p>
+      <div class="modal-warning" id="modal-warning"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="closeLogoutModal()">Cancel</button>
+        <button class="modal-btn confirm" onclick="confirmLogout()">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io({ auth: { token: sessionStorage.getItem('cs_token') || '' } });
+    let token = null;
+    let agentInfo = null;
+    let selectedPhone = null;
+    let isOnline = false;
+    const chatHistory = {};
+    const activeChats = new Set();
+    const seenChats = new Set();
+    const ownerChatMeta = {}
+    const contacts = {};
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        token = data.token;
+        agentInfo = data.agent;
+        sessionStorage.setItem('cs_token', token);
+        socket.auth.token = token;
+        socket.disconnect().connect();
+        await showDashboard();
+      } else {
+        const err = await res.json();
+        document.getElementById('login-error').textContent = err.message || 'Invalid username or password';
+      }
+    }
+
+    function logout() {
+      const hasActive = Object.keys(chatHistory).some(p => activeChats.has(p));
+      const warning = document.getElementById('modal-warning');
+      if (hasActive) {
+        warning.style.display = 'block';
+        warning.textContent = '⚠️ Please close all active chats before signing out.';
+        document.querySelector('.modal-btn.confirm').style.display = 'none';
+      } else {
+        warning.style.display = 'none';
+        document.querySelector('.modal-btn.confirm').style.display = 'block';
+      }
+      document.getElementById('logout-modal').style.display = 'flex';
+    }
+
+    function closeLogoutModal() {
+      document.getElementById('logout-modal').style.display = 'none';
+    }
+
+    let isLoggingOut = false;
+
+    function beforeUnloadHandler(e) {
+      if (!agentInfo || agentInfo.role === 'owner') return;
+      e.preventDefault();
+      e.returnValue = '';
+    }
+    window.addEventListener('beforeunload', beforeUnloadHandler);
+
+    function confirmLogout() {
+      window.removeEventListener('beforeunload', beforeUnloadHandler);
+      sessionStorage.removeItem('cs_token');
+      setTimeout(() => location.reload(), 50);
+    }
+
+    function refreshPage() {
+      window.removeEventListener('beforeunload', beforeUnloadHandler);
+      document.getElementById('loading-screen').style.display = 'flex';
+      location.reload();
+    }
+
+    window.onload = async () => {
+      const saved = sessionStorage.getItem('cs_token');
+      if (!saved) {
+        document.getElementById('loading-screen').style.display = 'none';
+        return;
+      }
+      try {
+        const res = await fetch('/api/conversations', {
+          headers: { Authorization: `Bearer ${saved}` }
+        });
+        if (res.ok) {
+          token = saved;
+          const payload = JSON.parse(atob(saved.split('.')[1]));
+          agentInfo = { id: payload.id, name: payload.name, role: payload.role };
+          await showDashboard();
+        } else {
+          sessionStorage.removeItem('cs_token');
+        }
+      } catch (err) {
+        console.error('Load error:', err);
+        sessionStorage.removeItem('cs_token');
+      } finally {
+        document.getElementById('loading-screen').style.display = 'none';
+      }
+    };
+
+    async function handleImageSelect() {
+      const file = document.getElementById('image-input').files[0];
+      if (!file || !selectedPhone) return;
+
+      const preview = document.getElementById('image-preview');
+      const previewImg = document.getElementById('image-preview-img');
+      previewImg.src = URL.createObjectURL(file);
+      preview.style.display = 'flex';
+    }
+    async function showDashboard() {
+      document.getElementById('login-page').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('agent-name').textContent = agentInfo.name;
+      updateButtonStates();
+
+      if (agentInfo.role === 'owner') {
+        document.getElementById('navbar').style.display = 'flex';
+        document.getElementById('online-toggle').style.display = 'none';
+        document.getElementById('nav-agents').style.display = 'flex';
+        document.getElementById('nav-broadcast').style.display = 'none';
+        await loadContacts();
+        await loadOwnerOverview();
+      } else {
+        await loadContacts();
+        await loadConversations();
+      }
+      await loadContacts();
+    }
+
+    socket.on('contact_updated', ({ phone, name }) => {
+      contacts[phone] = name;
+      renderSidebar();
+      if (selectedPhone === phone) {
+        document.getElementById('chat-phone').textContent = name || phone;
+      }
+    });
+
+    function getDisplayName(phone) {
+      return contacts[phone] || phone;
+    }
+
+    function cancelImage() {
+      document.getElementById('image-preview').style.display = 'none';
+      document.getElementById('image-input').value = '';
+    }
+
+    function openEditNameModal() {
+      document.getElementById('contact-name-input').value = contacts[selectedPhone] || '';
+      document.getElementById('edit-name-modal').style.display = 'flex';
+    }
+
+    function closeEditNameModal() {
+      document.getElementById('edit-name-modal').style.display = 'none';
+    }
+
+    async function confirmEditName() {
+      const name = document.getElementById('contact-name-input').value.trim();
+      if (!name) return;
+
+      await fetch('/api/contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ phone: selectedPhone, name })
+      });
+
+      contacts[selectedPhone] = name;
+      document.getElementById('chat-phone').textContent = name;
+      document.getElementById('chat-avatar').textContent = name.charAt(0).toUpperCase();
+
+      closeEditNameModal();
+      renderSidebar();
+    }
+
+    async function loadConversations() {
+      const [convRes, activeRes] = await Promise.all([
+        fetch('/api/conversations', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/active', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      const data = await convRes.json();
+      const active = await activeRes.json();
+      active.forEach(phone => activeChats.add(phone));
+      data.forEach(({ phone, messages }) => {
+        chatHistory[phone] = messages || [];
+      });
+      renderSidebar();
+    }
+
+    async function loadContacts() {
+      const res = await fetch('/api/contacts', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      data.forEach(({ phone, name }) => contacts[phone] = name);
+    }
+
+    function toggleOnline() {
+      isOnline = !isOnline;
+      socket.emit('set_online', isOnline);
+      updateToggleUI();
+    }
+
+    function updateToggleUI() {
+      const toggle = document.getElementById('online-toggle');
+      const label = document.getElementById('online-label');
+      if (isOnline) {
+        toggle.classList.add('online');
+        label.textContent = 'Online';
+      } else {
+        toggle.classList.remove('online');
+        label.textContent = 'Offline';
+      }
+      updateButtonStates();
+    }
+
+    let broadcastRecipient = 'all';
+
+    function switchTab(tab) {
+      const chatArea = document.querySelector('.chat-area');
+      const broadcastArea = document.getElementById('broadcast-area');
+      const navChat = document.getElementById('nav-chat');
+      const navBroadcast = document.getElementById('nav-broadcast');
+
+      if (tab === 'chat') {
+        chatArea.style.display = 'flex';
+        broadcastArea.style.display = 'none';
+        navChat.classList.add('active');
+        navBroadcast.classList.remove('active');
+      } else {
+        chatArea.style.display = 'none';
+        broadcastArea.style.display = 'flex';
+        navChat.classList.remove('active');
+        navBroadcast.classList.add('active');
+        loadBroadcastCustomers();
+      }
+    }
+
+    function selectRecipient(type) {
+      broadcastRecipient = type;
+      document.getElementById('btn-all').classList.toggle('selected', type === 'all');
+      document.getElementById('btn-some').classList.toggle('selected', type === 'some');
+      document.getElementById('customer-checklist').style.display = type === 'some' ? 'flex' : 'none';
+    }
+
+    async function loadBroadcastCustomers() {
+      const res = await fetch('/api/conversations', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      const list = document.getElementById('customer-checklist');
+      list.innerHTML = '';
+      data.forEach(({ phone }) => {
+        const item = document.createElement('label');
+        item.className = 'customer-check-item';
+        item.innerHTML = `
+      <input type="checkbox" value="${phone}" />
+      ${phone}
+    `;
+        list.appendChild(item);
+      });
+    }
+
+    async function sendBroadcast() {
+      const message = document.getElementById('broadcast-msg').value.trim();
+      if (!message) return;
+
+      let phones = [];
+      if (broadcastRecipient === 'all') {
+        const res = await fetch('/api/conversations', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        phones = data.map(d => d.phone);
+      } else {
+        const checked = document.querySelectorAll('#customer-checklist input:checked');
+        phones = [...checked].map(c => c.value);
+        if (phones.length === 0) return;
+      }
+
+      const btn = document.querySelector('.broadcast-send-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      const res = await fetch('/api/broadcast', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ phones, message })
+      });
+
+      const data = await res.json();
+      const succeeded = data.results.filter(r => r.success).length;
+      const failed = data.results.filter(r => !r.success).length;
+
+      const result = document.getElementById('broadcast-result');
+      result.style.display = 'block';
+      if (failed === 0) {
+        result.className = 'broadcast-result success';
+        result.textContent = `✅ Sent to ${succeeded} customer${succeeded > 1 ? 's' : ''} successfully!`;
+      } else {
+        result.className = 'broadcast-result error';
+        result.textContent = `⚠️ Sent to ${succeeded}, failed for ${failed} customer${failed > 1 ? 's' : ''}.`;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Send Broadcast';
+      document.getElementById('broadcast-msg').value = '';
+    }
+
+    socket.on('new_message', ({ from, text, agentId, agentName, mediaUrl, mediaType }) => {
+      if (agentInfo?.role === 'owner') return;
+      if (agentId !== agentInfo?.id) return;
+      if (!chatHistory[from]) chatHistory[from] = [];
+      chatHistory[from].push({ sender: 'customer', text, media_url: mediaUrl, media_type: mediaType, created_at: new Date().toISOString() });
+      activeChats.add(from);
+      seenChats.delete(from);
+      renderSidebar();
+      if (selectedPhone === from) renderMessages();
+    });
+
+
+    socket.on('reply_sent', ({ to, text, mediaUrl, mediaType }) => {
+      if (!chatHistory[to]) chatHistory[to] = [];
+      chatHistory[to].push({
+        sender: 'agent',
+        text,
+        media_url: mediaUrl,
+        media_type: mediaType,
+        created_at: new Date().toISOString()
+      });
+      if (selectedPhone === to) renderMessages();
+      renderSidebar();
+    });
+
+    socket.on('queue_update', (queued) => {
+      if (agentInfo?.role !== 'owner') return;
+      queued.forEach(({ phone, agentName }) => {
+        ownerChatMeta[phone] = { agentName, status: 'queued' };
+      });
+      renderSidebar();
+    });
+
+    socket.on('chat_closed', ({ phone, agentId, agentName }) => {
+      activeChats.delete(phone);
+      seenChats.delete(phone);
+      if (agentInfo.role === 'owner') {
+        ownerChatMeta[phone] = {
+          agentName: agentName || ownerChatMeta[phone]?.agentName,
+          status: 'closed'
+        };
+      }
+      if (selectedPhone === phone) {
+        selectedPhone = null;
+        document.getElementById('chat-empty').style.display = 'flex';
+        document.getElementById('chat-main').style.display = 'none';
+      }
+      renderSidebar();
+    });
+
+    socket.on('owner_new_chat', ({ from, text, status }) => {
+      if (agentInfo?.role !== 'owner') return;
+      if (!chatHistory[from]) chatHistory[from] = [];
+      chatHistory[from].push({ sender: 'customer', text, created_at: new Date().toISOString() });
+      ownerChatMeta[from] = { agentName: null, status: 'queued' };
+      activeChats.add(from);
+      renderSidebar();
+    });
+
+    socket.on('online_status', (status) => {
+      isOnline = status;
+      updateToggleUI();
+    });
+
+    function updateButtonStates() {
+      const sendBtn = document.querySelector('.send-btn');
+      const broadcastBtn = document.querySelector('.broadcast-send-btn');
+      const imageBtn = document.getElementById('image-btn');
+
+      [sendBtn, broadcastBtn, imageBtn].forEach(btn => {
+        if (btn) {
+          btn.disabled = !isOnline;
+          btn.style.opacity = isOnline ? '1' : '0.4';
+          btn.style.cursor = isOnline ? 'pointer' : 'not-allowed';
+        }
+      });
+    }
+
+    async function loadOwnerOverview() {
+      const [overviewRes, convRes] = await Promise.all([
+        fetch('/api/owner/overview', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/conversations', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      const { assigned, queued } = await overviewRes.json();
+      const allConv = await convRes.json();
+
+      console.log('assigned:', assigned);
+      console.log('queued:', queued);
+      console.log('allConv:', allConv.length);
+
+      allConv.forEach(({ phone, messages }) => {
+        chatHistory[phone] = messages || [];
+      });
+      assigned.forEach(({ phone, agentName }) => {
+        ownerChatMeta[phone] = { agentName, status: 'assigned' };
+        activeChats.add(phone);
+      });
+      queued.forEach(({ phone, agentName }) => {
+        ownerChatMeta[phone] = { agentName, status: 'queued' };
+        activeChats.add(phone);
+      });
+
+      await Promise.all(allConv.map(async ({ phone }) => {
+        if (!ownerChatMeta[phone]) {
+          const res = await fetch(`/api/owner/agent-for/${phone}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const { agentName } = await res.json();
+          ownerChatMeta[phone] = { agentName, status: 'closed' };
+        }
+      }));
+
+      renderSidebar();
+    }
+
+    let deactivatingAgentId = null;
+
+    function switchTab(tab) {
+      const chatArea = document.querySelector('.chat-area');
+      const broadcastArea = document.getElementById('broadcast-area');
+      const agentsArea = document.getElementById('agents-area');
+      const navChat = document.getElementById('nav-chat');
+      const navBroadcast = document.getElementById('nav-broadcast');
+      const navAgents = document.getElementById('nav-agents');
+
+      chatArea.style.display = 'none';
+      broadcastArea.style.display = 'none';
+      agentsArea.style.display = 'none';
+      navChat.classList.remove('active');
+      navBroadcast?.classList.remove('active');
+      navAgents?.classList.remove('active');
+
+      if (tab === 'chat') {
+        chatArea.style.display = 'flex';
+        navChat.classList.add('active');
+      } else if (tab === 'broadcast') {
+        broadcastArea.style.display = 'flex';
+        navBroadcast.classList.add('active');
+        loadBroadcastCustomers();
+      } else if (tab === 'agents') {
+        agentsArea.style.display = 'flex';
+        navAgents.classList.add('active');
+        loadAgents();
+      }
+    }
+
+    async function loadAgents() {
+      const res = await fetch('/api/agents', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      const list = document.getElementById('agents-list');
+      list.innerHTML = '';
+
+      const addBar = document.createElement('div');
+      addBar.className = 'add-agent-bar';
+      addBar.innerHTML = `<div class="add-agent-icon">+</div> Add New Agent`;
+      addBar.onclick = () => openAddAgentModal();
+      list.appendChild(addBar);
+
+      data.forEach(agent => {
+        const card = document.createElement('div');
+        card.className = 'agent-card';
+        const statusColor = agent.online ? '#22c55e' : '#ccc';
+        const statusText = agent.online ? 'Online' : 'Offline';
+        card.innerHTML = `
+      <div class="agent-card-left">
+        <div class="agent-avatar">${agent.name[0]}</div>
+        <div>
+          <div class="agent-card-name">${agent.name}</div>
+          <div class="agent-card-meta">
+            <span class="agent-status-dot" style="background:${statusColor}"></span>
+            ${statusText}
+          </div>
+        </div>
+      </div>
+      ${agent.active
+            ? `<button class="deactivate-btn" onclick="openDeactivateModal('${agent.id}', '${agent.name}')">Deactivate</button>`
+            : `<span class="deactivated-tag">Deactivated</span>`
+          }
+    `;
+
+        if (!agent.active) {
+          let pressTimer;
+          card.addEventListener('mousedown', () => {
+            pressTimer = setTimeout(() => openDeleteAgentModal(agent.id, agent.name), 800);
+          });
+          card.addEventListener('mouseup', () => clearTimeout(pressTimer));
+          card.addEventListener('mouseleave', () => clearTimeout(pressTimer));
+          card.style.cursor = 'pointer';
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    function openAddAgentModal() {
+      document.getElementById('new-agent-name').value = '';
+      document.getElementById('new-agent-username').value = '';
+      document.getElementById('new-agent-password').value = '';
+      document.getElementById('add-agent-error').textContent = '';
+      document.getElementById('add-agent-modal').style.display = 'flex';
+    }
+
+    function closeAddAgentModal() {
+      document.getElementById('add-agent-modal').style.display = 'none';
+    }
+
+    async function confirmAddAgent() {
+      const name = document.getElementById('new-agent-name').value.trim();
+      const username = document.getElementById('new-agent-username').value.trim();
+      const password = document.getElementById('new-agent-password').value.trim();
+      const errorEl = document.getElementById('add-agent-error');
+
+      if (!name || !username || !password) {
+        errorEl.textContent = 'All fields are required.';
+        return;
+      }
+
+      const res = await fetch('/api/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name, username, password })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        closeAddAgentModal();
+        loadAgents();
+      } else {
+        errorEl.textContent = data.message || 'Failed to add agent.';
+      }
+    }
+
+    let deletingAgentId = null;
+
+    function openDeleteAgentModal(agentId, agentName) {
+      deletingAgentId = agentId;
+      document.getElementById('delete-agent-desc').textContent =
+        `Are you sure you want to permanently delete ${agentName}?`;
+      document.getElementById('delete-agent-modal').style.display = 'flex';
+    }
+
+    function closeDeleteAgentModal() {
+      document.getElementById('delete-agent-modal').style.display = 'none';
+      deletingAgentId = null;
+    }
+
+    async function confirmDeleteAgent() {
+      if (!deletingAgentId) return;
+      const res = await fetch(`/api/agents/${deletingAgentId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok) {
+        closeDeleteAgentModal();
+        loadAgents();
+      } else {
+        console.error(data.message);
+      }
+    }
+    function openDeactivateModal(agentId, agentName) {
+      deactivatingAgentId = agentId;
+      document.getElementById('deactivate-desc').textContent =
+        `Deactivating ${agentName} is permanent. Select an agent to reassign their chats to.`;
+
+      fetch('/api/agents', { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.json())
+        .then(data => {
+          const select = document.getElementById('reassign-select');
+          select.innerHTML = '';
+          data
+            .filter(a => a.id !== agentId && a.active)
+            .forEach(a => {
+              const opt = document.createElement('option');
+              opt.value = a.id;
+              opt.textContent = `${a.name} (${a.chatCount} active chats)`;
+              select.appendChild(opt);
+            });
+          if (select.options.length === 0) {
+            select.innerHTML = '<option disabled>No other agents available</option>';
+          }
+        });
+
+      document.getElementById('deactivate-modal').style.display = 'flex';
+    }
+
+    function closeDeactivateModal() {
+      document.getElementById('deactivate-modal').style.display = 'none';
+      deactivatingAgentId = null;
+    }
+
+    async function confirmDeactivate() {
+      const reassignToId = document.getElementById('reassign-select').value;
+      if (!reassignToId || !deactivatingAgentId) return;
+
+      const res = await fetch('/api/agents/deactivate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ agentId: deactivatingAgentId, reassignToId })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        closeDeactivateModal();
+        loadAgents();
+      }
+    }
+
+    socket.on('chat_assigned', ({ phone, agentId, agentName }) => {
+      if (agentInfo?.role !== 'owner') return;
+      ownerChatMeta[phone] = { agentName, status: 'assigned' };
+      activeChats.add(phone);
+      renderSidebar();
+    });
+
+    socket.on('chats_reassigned', ({ fromAgentId, toAgentId, phones }) => {
+      if (agentInfo.id === toAgentId) {
+        loadConversations();
+      }
+      if (agentInfo.id === fromAgentId) {
+        isLoggingOut = true;
+        localStorage.removeItem('cs_token');
+        location.reload();
+      }
+    });
+
+    function renderSidebar() {
+      const list = document.getElementById('chat-list');
+      const phones = Object.keys(chatHistory);
+      if (phones.length === 0) {
+        list.innerHTML = '<div class="empty-list">No conversations</div>';
+        return;
+      }
+      list.innerHTML = '';
+
+      phones.sort((a, b) => {
+        const lastA = chatHistory[a]?.slice(-1)[0]?.created_at || '';
+        const lastB = chatHistory[b]?.slice(-1)[0]?.created_at || '';
+        return new Date(lastB) - new Date(lastA);
+      });
+
+      phones.forEach(phone => {
+        const msgs = chatHistory[phone] || [];
+        const last = msgs.slice(-1)[0];
+        const isActive = activeChats.has(phone);
+        const isSeen = seenChats.has(phone);
+
+        const preview = last
+          ? (agentInfo.role === 'owner'
+            ? (last.text || '📷 Image')
+            : (last.sender === 'agent'
+              ? `You: ${last.text || '📷 Image'}`
+              : (last.text || '📷 Image')))
+          : '';
+
+        let className = 'chat-item' + (selectedPhone === phone ? ' active' : '');
+        let statusLabel = '';
+        let agentTag = '';
+
+        if (agentInfo.role === 'owner') {
+          const meta = ownerChatMeta[phone];
+          const status = meta?.status;
+
+          if (status !== 'closed') {
+            className += ' new-customer';
+          }
+
+          agentTag = meta?.agentName && status === 'closed'
+            ? `<span style="font-size:11px; color:#555; background:#f0f0f0; padding:2px 8px; border-radius:10px; white-space:nowrap;">${meta.agentName}</span>`
+            : '';
+        } else {
+          className += (isActive && !isSeen ? ' active-chat' : '') + (isActive && isSeen ? ' seen-chat' : '');
+          statusLabel = isActive
+            ? (!isSeen
+              ? '<span style="font-size:10px; color:#16a34a; font-weight:600;">● Active</span>'
+              : '<span style="font-size:10px; color:#d97706; font-weight:600;">● Open</span>')
+            : '';
+        }
+
+        const div = document.createElement('div');
+        div.className = className;
+        div.innerHTML = `
+  <div class="chat-item-top" style="display:flex; align-items:center; justify-content:space-between;">
+    <span class="chat-item-phone">${getDisplayName(phone)}</span>
+    ${agentInfo.role === 'owner' ? agentTag : statusLabel}
+  </div>
+  <div class="chat-item-preview">${preview}</div>
+`;
+        div.onclick = () => selectChat(phone);
+        list.appendChild(div);
+      });
+    }
+    async function selectChat(phone) {
+      selectedPhone = phone;
+      if (agentInfo.role !== 'owner') seenChats.add(phone);
+      document.getElementById('chat-empty').style.display = 'none';
+      document.getElementById('chat-main').style.display = 'flex';
+      document.getElementById('chat-phone').textContent = getDisplayName(phone);
+      document.getElementById('chat-avatar').textContent = getDisplayName(phone).charAt(0).toUpperCase();
+
+      if (agentInfo.role === 'owner') {
+        const meta = ownerChatMeta[phone];
+        document.getElementById('chat-sub').textContent = meta?.agentName ? `Handled by ${meta.agentName}` : 'In queue';
+        document.getElementById('reply-box').style.display = 'none';
+        document.getElementById('close-btn').style.display = 'none';
+      } else {
+        document.getElementById('chat-sub').textContent = 'Active';
+        document.getElementById('reply-box').style.display = 'flex';
+        document.getElementById('close-btn').style.display = 'block';
+      }
+
+      const res = await fetch(`/api/messages/${phone}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      chatHistory[phone] = await res.json();
+      renderMessages();
+      renderSidebar();
+    }
+
+    function renderMessages() {
+      const box = document.getElementById('messages');
+      box.innerHTML = '';
+      let lastDate = null;
+
+      (chatHistory[selectedPhone] || []).forEach(msg => {
+        const msgDate = new Date(msg.created_at);
+        const dateStr = msgDate.toLocaleDateString('en-US', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
+        });
+
+        if (dateStr !== lastDate) {
+          lastDate = dateStr;
+          const today = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+          const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+          let label = dateStr;
+          if (dateStr === today) label = 'Today';
+          else if (dateStr === yesterday) label = 'Yesterday';
+          const banner = document.createElement('div');
+          banner.className = 'date-banner';
+          banner.innerHTML = `<span>${label}</span>`;
+          box.appendChild(banner);
+        }
+
+        const time = msgDate.toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
+        });
+
+        const div = document.createElement('div');
+        div.className = `msg ${msg.sender}`;
+
+        if (msg.media_url && msg.media_type?.startsWith('image/')) {
+          div.innerHTML = `
+        <div class="msg-bubble" style="padding:6px;">
+          <img src="${msg.media_url}" class="msg-image" onclick="window.open('${msg.media_url}')" />
+        </div>
+        <div class="msg-time">${time}</div>
+      `;
+        } else {
+          div.innerHTML = `
+        <div class="msg-bubble">${msg.text || ''}</div>
+        <div class="msg-time">${time}</div>
+      `;
+        }
+
+        box.appendChild(div);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendReply() {
+      const file = document.getElementById('image-input').files[0];
+
+      if (file) {
+        uploadAndSendImage(file);
+        return;
+      }
+
+      const input = document.getElementById('reply-input');
+      const text = input.value.trim();
+      if (!text || !selectedPhone) return;
+      socket.emit('agent_reply', { to: selectedPhone, text });
+      input.value = '';
+    }
+
+    async function uploadAndSendImage(file) {
+      if (!selectedPhone) return;
+
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('to', selectedPhone);
+
+      const sendBtn = document.querySelector('.send-btn');
+      const imageBtn = document.getElementById('image-btn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+      imageBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/send-image', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success) {
+          cancelImage();
+        } else {
+          console.error('Failed to send image');
+        }
+      } catch (err) {
+        console.error('Image send error:', err);
+      }
+
+      sendBtn.disabled = !isOnline;
+      sendBtn.textContent = 'Send';
+      imageBtn.disabled = !isOnline;
+    }
+
+    async function closeChat() {
+      if (!selectedPhone) return;
+      await fetch('/api/close', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ phone: selectedPhone })
+      });
+      selectedPhone = null;
+      document.getElementById('chat-empty').style.display = 'flex';
+      document.getElementById('chat-main').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.activeElement.id === 'reply-input') sendReply();
+      if (e.key === 'Enter' && document.activeElement.id === 'password') login();
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (!agentInfo || agentInfo.role === 'owner') return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
+
+  </script>
+</body>
+
+</html>
