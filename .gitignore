@@ -1,2 +1,4 @@
 node_modules
 .env
+cs_app.db
+uploads/
