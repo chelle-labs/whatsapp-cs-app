@@ -232,9 +232,67 @@ async function deleteContact(phone) {
   await pool.query('DELETE FROM contacts WHERE phone = $1', [phone]);
 }
 
+// ─── Auto Reply ────────────────────────────────────────────
+
+async function getAutoReply() {
+  const { rows } = await pool.query('SELECT * FROM auto_reply WHERE id = 1');
+  return rows[0] || null;
+}
+
+async function saveAutoReply({ enabled, message, start_time, end_time, active_days }) {
+  await pool.query(`
+    UPDATE auto_reply
+    SET enabled = $1, message = $2, start_time = $3, end_time = $4,
+        active_days = $5, updated_at = NOW()
+    WHERE id = 1
+  `, [enabled, message, start_time, end_time, active_days]);
+}
+
+async function hasAutoRepliedToday(phone) {
+  const { rows } = await pool.query(`
+    SELECT 1 FROM auto_reply_log
+    WHERE phone = $1 AND session_date = CURRENT_DATE
+  `, [phone]);
+  return rows.length > 0;
+}
+
+async function markAutoReplied(phone) {
+  await pool.query(`
+    INSERT INTO auto_reply_log (phone, session_date)
+    VALUES ($1, CURRENT_DATE)
+    ON CONFLICT DO NOTHING
+  `, [phone]);
+}
+
+// ─── Internal Messages ─────────────────────────────────────
+
+async function saveInternalMessage(fromId, fromName, toId, text) {
+  await pool.query(
+    'INSERT INTO internal_messages (from_id, from_name, to_id, text) VALUES ($1, $2, $3, $4)',
+    [fromId, fromName, toId, text]
+  );
+}
+
+async function getInternalMessages(agentId) {
+  const { rows } = await pool.query(`
+    SELECT * FROM internal_messages
+    WHERE (from_id = $1 AND to_id = 'owner')
+       OR (from_id = 'owner' AND to_id = $1)
+    ORDER BY created_at ASC
+  `, [agentId]);
+  return rows;
+}
+
+async function getContactsByAgent(agentId) {
+  const { rows } = await pool.query('SELECT * FROM contacts WHERE created_by = $1', [agentId]);
+  return rows;
+}
+
 // ─── Init & Export ─────────────────────────────────────────
 
 module.exports = {
+  pool,
+
   initDB,
   // agents
   getAllAgents, getAgentByUsername, getAgentById, saveAgent, updateAgent, deleteAgent,
@@ -247,5 +305,11 @@ module.exports = {
   // contacts
   saveContact, getContact, getAllContacts,
   // login logs
-  logLogin, getLoginLogs, deleteContact
+  logLogin, getLoginLogs, deleteContact,
+
+  getAutoReply, saveAutoReply, hasAutoRepliedToday, markAutoReplied,
+
+  saveInternalMessage, getInternalMessages,
+
+  getContactsByAgent
 };

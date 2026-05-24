@@ -117,66 +117,128 @@ async function tryAssignQueue(agent) {
   io.emit('new_message', { from: phone, text: lastMsg, agentId: agent.id, agentName: agent.name });
 }
 
+function isOutsideOperationalHours(setting) {
+  if (!setting || !setting.enabled) return false;
+
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+  const currentDay = now.getDay(); // 0=Sun, 1=Mon ... 6=Sat
+  const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  const activeDays = setting.active_days.split(',').map(Number);
+  const isWorkDay = activeDays.includes(currentDay);
+  const isWorkHour = currentTime >= setting.start_time && currentTime <= setting.end_time;
+
+  // outside hours = it's a workday but outside hours, OR it's not a workday at all
+  return !isWorkDay || !isWorkHour;
+}
+
+function allAgentsOffline() {
+  return agents.filter(a => a.role === 'agent' && a.active).every(a => !a.online);
+}
+
+function isOutsideOperationalHours(setting) {
+  if (!setting || !setting.enabled) return false;
+
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+  const currentDay = now.getDay(); // 0=Sun, 1=Mon ... 6=Sat
+  const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  const activeDays = setting.active_days.split(',').map(Number);
+  const isWorkDay = activeDays.includes(currentDay);
+  const isWorkHour = currentTime >= setting.start_time && currentTime <= setting.end_time;
+
+  // outside hours = it's a workday but outside hours, OR it's not a workday at all
+  return !isWorkDay || !isWorkHour;
+}
+
+function allAgentsOffline() {
+  return agents.filter(a => a.role === 'agent' && a.active).every(a => !a.online);
+}
+
 app.post('/webhook', async (req, res) => {
   const body = req.body;
   if (body.event === 'message' && !body.payload?.fromMe) {
     const rawFrom = body.payload?.from;
-    const from = rawFrom?.replace('@c.us', '').replace('@lid', '');
+    let from = rawFrom;
+    let displayFrom = rawFrom?.replace('@c.us', '').replace('@lid', '').replace('@s.whatsapp.net', '');
+
+    // if it's a LID, try to resolve real phone number via WAHA
+    if (rawFrom?.includes('@lid')) {
+      try {
+        const contactRes = await axios.get(
+          `${process.env.WAHA_API_URL}/api/contacts?contactId=${rawFrom}&session=${process.env.WAHA_SESSION || 'default'}`,
+          { headers: { 'X-Api-Key': process.env.WAHA_API_KEY }, timeout: 3000 }
+        );
+        const resolved = contactRes.data?.id?.user || contactRes.data?.number;
+        if (resolved) {
+          displayFrom = resolved;
+          from = `${resolved}@c.us`;
+        }
+      } catch (err) {
+        console.log('⚠️ Could not resolve LID, using LID as identifier');
+        from = rawFrom; // fallback to LID
+        displayFrom = rawFrom.replace('@lid', '');
+      }
+    } else {
+      from = rawFrom;
+      displayFrom = rawFrom?.replace('@c.us', '').replace('@s.whatsapp.net', '');
+      if (displayFrom?.startsWith('0')) displayFrom = '62' + displayFrom.slice(1);
+    }
+
+    const normalizedFrom = displayFrom?.replace(/\D/g, '');
+    if (normalizedFrom?.startsWith('0')) displayFrom = '62' + normalizedFrom.slice(1);
+
     const text = body.payload?.body;
-    const hasMedia = body.payload?.hasMedia;
     const mediaUrl = body.payload?.mediaUrl || null;
     const mediaType = body.payload?.mimetype || null;
 
-    if (from) {
-      await db.saveChatId(from, rawFrom);
-      await db.saveMessage(from, 'customer', text || null, mediaUrl, mediaType);
-      const existing = await db.getAssignment(from);
-      const agentId = existing?.agent_id || await assignAgent(from);
+    if (displayFrom) {
+      await db.saveChatId(displayFrom, from); // save LID or @c.us as chatId
+      await db.saveMessage(displayFrom, 'customer', text || null, mediaUrl, mediaType);
+      const existing = await db.getAssignment(displayFrom);
+      const agentId = existing?.agent_id || await assignAgent(displayFrom);
       const agent = agents.find(a => a.id === agentId);
 
       io.emit('new_message', {
-        from,
-        text: text || '📷 Image',
-        agentId,
-        agentName: agent?.name || null,
-        mediaUrl,
-        mediaType
+        from: displayFrom, text: text || '📷 Image', agentId,
+        agentName: agent?.name || null, mediaUrl, mediaType
       });
-
-      io.emit('owner_new_chat', {
-        from,
-        text: text || '📷 Image',
-        status: 'queued'
-      });
-
+      io.emit('owner_new_chat', { from: displayFrom, text: text || '📷 Image', status: 'queued' });
       if (agentId) {
-        setTimeout(() => {
-          io.emit('chat_assigned', {
-            phone: from,
-            agentId,
-            agentName: agent?.name || null
-          });
-        }, 500);
+        setTimeout(() => io.emit('chat_assigned', {
+          phone: displayFrom, agentId, agentName: agent?.name || null
+        }), 500);
       }
-    }
-  }
-  res.sendStatus(200);
-});
 
-app.post('/webhook', (req, res) => {
-  const body = req.body;
-  if (body.event === 'message' && !body.payload?.fromMe) {
-    const rawFrom = body.payload?.from;
-    const from = rawFrom?.replace('@c.us', '').replace('@lid', '');
-    const text = body.payload?.body;
-    if (from && text) {
-      db.saveChatId(from, rawFrom);
-      db.saveMessage(from, 'customer', text);
-      const existing = db.getAssignment(from);
-      const agentId = existing?.agent_id || assignAgent(from);
-      activeConversations.add(from);
-      console.log(`📨 ${from}: ${text}`);
-      io.emit('new_message', { from, text, agentId, agentName: agents.find(a => a.id === agentId)?.name || null });
+      // auto-reply logic
+      try {
+        const autoReply = await db.getAutoReply();
+        const outside = isOutsideOperationalHours(autoReply);
+        const allOffline = allAgentsOffline();
+        const alreadySent = await db.hasAutoRepliedToday(displayFrom);
+
+        if (outside && allOffline && !alreadySent) {
+          const chatId = await db.getChatId(displayFrom) || from;
+          const replyText = autoReply.message;
+          await db.saveMessage(displayFrom, 'auto', replyText, null, null, 'Auto Reply');
+          await db.markAutoReplied(displayFrom);
+          io.emit('owner_new_chat', { from: displayFrom, text: text || '📷 Image', status: 'queued' });
+          setTimeout(() => {
+            io.emit('reply_sent', { to: displayFrom, text: replyText, senderName: 'Auto Reply' });
+          }, 300);
+          try {
+            await axios.post(
+              `${process.env.WAHA_API_URL}/api/sendText`,
+              { session: process.env.WAHA_SESSION || 'default', chatId, text: replyText },
+              { headers: { 'X-Api-Key': process.env.WAHA_API_KEY }, timeout: 5000 }
+            );
+          } catch (err) {
+            console.log(`⚠️ Auto-reply WAHA error:`, err.response?.data || err.message);
+          }
+        }
+      } catch (err) {
+        console.error('❌ Auto-reply error:', err.message);
+      }
     }
   }
   res.sendStatus(200);
@@ -241,12 +303,22 @@ app.get('/api/messages/:phone', verifyToken, async (req, res) => {
 
 app.get('/api/owner/overview', verifyToken, async (req, res) => {
   if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
-  const assigned = queue
-    .filter(q => q.agentId)
-    .map(({ phone, agentId }) => {
-      const agent = agents.find(a => a.id === agentId);
-      return { phone, agentId, agentName: agent?.name || 'Unknown', status: 'queued' };
-    });
+
+  // Read all assignments directly from PostgreSQL — not in-memory
+  const { rows } = await db.pool.query(`
+    SELECT a.phone, a.agent_id, ag.name as agent_name
+    FROM assignments a
+    LEFT JOIN agents ag ON ag.id = a.agent_id
+    ORDER BY a.created_at DESC
+  `);
+
+  const assigned = rows.map(r => ({
+    phone: r.phone,
+    agentId: r.agent_id,
+    agentName: r.agent_name || 'Unknown',
+    status: 'assigned'
+  }));
+
   res.json({ assigned, queued: [] });
 });
 
@@ -291,17 +363,21 @@ io.on('connection', (socket) => {
   });
 
   socket.on('agent_reply', async ({ to, text }) => {
-    const chatId = await db.getChatId(to) || `${to}@c.us`;
+    let phone = normalizePhone(to);
+    const storedChatId = await db.getChatId(phone);
+    const chatId = storedChatId || `${phone}@c.us`;
     const agentName = socket.agentName || null;
 
-    await db.saveMessage(to, 'agent', text, null, null, agentName); // ← pass name
-    io.emit('reply_sent', { to, text, senderName: agentName });
+    await db.saveMessage(phone, 'agent', text, null, null, agentName);
+    io.emit('reply_sent', { to: phone, text, senderName: agentName });
+
+    console.log(`📤 Sending to chatId: ${chatId}`); // debug log
 
     try {
       await axios.post(
         `${process.env.WAHA_API_URL}/api/sendText`,
-        { session: process.env.WAHA_SESSION, chatId, text },
-        { headers: { 'X-Api-Key': process.env.WAHA_API_KEY } }
+        { session: process.env.WAHA_SESSION || 'default', chatId, text },
+        { headers: { 'X-Api-Key': process.env.WAHA_API_KEY }, timeout: 5000 }
       );
     } catch (err) {
       console.error('❌ WAHA error:', err.response?.data || err.message);
@@ -393,6 +469,47 @@ app.get('/api/agents', verifyToken, async (req, res) => {
   res.json(agentList);
 });
 
+// Get single agent info for owner
+app.get('/api/agents/:agentId/info', verifyToken, async (req, res) => {
+  if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
+  const agent = await db.getAgentById(req.params.agentId);
+  if (!agent) return res.status(404).json({ message: 'Agent not found' });
+  res.json({
+    id: agent.id,
+    name: agent.name,
+    username: agent.username,
+    plain_password: null, // passwords are hashed — can't reverse
+    created_at: agent.created_at
+  });
+});
+
+// Edit agent info
+app.post('/api/agents/:agentId/edit', verifyToken, async (req, res) => {
+  if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
+  const { name, username, password } = req.body;
+  if (!name || !username) return res.status(400).json({ message: 'Name and username required' });
+
+  const existing = await db.getAgentByUsername(username);
+  if (existing && existing.id !== req.params.agentId) {
+    return res.status(400).json({ message: 'Username already taken' });
+  }
+
+  const fields = { name, username };
+  if (password) fields.password = bcrypt.hashSync(password, 10);
+
+  await db.updateAgent(req.params.agentId, fields);
+
+  // sync runtime agents list
+  const runtime = agents.find(a => a.id === req.params.agentId);
+  if (runtime) {
+    runtime.name = name;
+    runtime.username = username;
+    if (password) runtime.password = fields.password;
+  }
+
+  res.json({ success: true });
+});
+
 
 app.post('/api/agents', verifyToken, async (req, res) => {
   if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
@@ -452,6 +569,21 @@ app.get('/api/contacts', verifyToken, async (req, res) => {
   res.json(await db.getAllContacts());
 });
 
+app.get('/api/contacts/:phone/info', verifyToken, async (req, res) => {
+  const phone = decodeURIComponent(req.params.phone);
+  const contact = await db.getContact(phone);
+  if (!contact) return res.status(404).json({ message: 'Contact not found' });
+
+  // get the agent name who created it
+  let created_by_name = 'Unknown';
+  if (contact.created_by) {
+    const agent = await db.getAgentById(contact.created_by);
+    created_by_name = agent?.name || 'Unknown';
+  }
+
+  res.json({ ...contact, created_by_name });
+});
+
 app.post('/api/owner-reply', verifyToken, async (req, res) => {
   if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
 
@@ -478,13 +610,43 @@ app.post('/api/owner-reply', verifyToken, async (req, res) => {
   }
 });
 
+function normalizePhone(phone) {
+  phone = String(phone).replace(/\D/g, '');
+  if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+  return phone;
+}
+
+// Get internal messages between owner and an agent
+app.get('/api/internal/:agentId', verifyToken, async (req, res) => {
+  const isOwner = req.agent.role === 'owner';
+  const isAgent = req.agent.id === req.params.agentId;
+  if (!isOwner && !isAgent) return res.status(403).json({ message: 'Forbidden' });
+  const msgs = await db.getInternalMessages(req.params.agentId);
+  res.json(msgs);
+});
+
+// Send internal message (owner or agent)
+app.post('/api/internal/send', verifyToken, async (req, res) => {
+  const { toId, text } = req.body;
+  if (!toId || !text) return res.status(400).json({ message: 'Missing fields' });
+  await db.saveInternalMessage(req.agent.id, req.agent.name, toId, text);
+  io.emit('internal_message', {
+    fromId: req.agent.id,
+    fromName: req.agent.name,
+    toId,
+    text,
+    created_at: new Date().toISOString()
+  });
+  res.json({ success: true });
+});
 // Initiate an outbound chat to a saved contact
 app.post('/api/start-chat', verifyToken, async (req, res) => {
   const { phone, message } = req.body;
   if (!phone) return res.status(400).json({ message: 'Missing phone number' });
 
   const rawPhone = phone.replace(/\D/g, '');
-  const chatId = db.getChatId(rawPhone) || `${rawPhone}@c.us`;
+  // try @c.us first, WAHA will handle routing
+  const chatId = await db.getChatId(phone) || `${phone}@c.us`;
   const text = message || 'Hello! How can I help you?';
 
   if (!db.getAssignment(rawPhone)) {
@@ -515,10 +677,33 @@ app.post('/api/start-chat', verifyToken, async (req, res) => {
 });
 
 app.delete('/api/contacts/:phone', verifyToken, async (req, res) => {
-  if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
   const phone = decodeURIComponent(req.params.phone);
+  const contact = await db.getContact(phone);
+  if (!contact) return res.status(404).json({ message: 'Contact not found' });
+
+  // owner can delete any, agent can only delete their own
+  if (req.agent.role !== 'owner' && contact.created_by !== req.agent.id) {
+    return res.status(403).json({ message: 'You can only delete contacts you created.' });
+  }
+
   await db.deleteContact(phone);
   io.emit('contact_deleted', { phone });
+  res.json({ success: true });
+});
+
+app.get('/api/auto-reply', verifyToken, async (req, res) => {
+  if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
+  const setting = await db.getAutoReply();
+  res.json(setting);
+});
+
+app.post('/api/auto-reply', verifyToken, async (req, res) => {
+  if (req.agent.role !== 'owner') return res.status(403).json({ message: 'Forbidden' });
+  const { enabled, message, start_time, end_time, active_days } = req.body;
+  if (!message || !start_time || !end_time || !active_days) {
+    return res.status(400).json({ message: 'Missing fields' });
+  }
+  await db.saveAutoReply({ enabled, message, start_time, end_time, active_days });
   res.json({ success: true });
 });
 

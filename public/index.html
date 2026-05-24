@@ -251,19 +251,21 @@
     .logout-btn {
       width: 100%;
       padding: 9px;
-      background: transparent;
-      border: 1px solid #e0e0e0;
+      background: #fff5f5;
+      border: 1px solid #fca5a5;
       border-radius: 8px;
       font-family: inherit;
       font-size: 13px;
-      color: #888;
+      color: #dc2626;
       cursor: pointer;
       transition: all 0.15s;
+      font-weight: 500;
     }
 
     .logout-btn:hover {
-      border-color: #111;
-      color: #111;
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #b91c1c;
     }
 
     /* CHAT AREA */
@@ -1328,6 +1330,231 @@
       background: #7c3aed;
       /* purple to distinguish from regular agent messages */
     }
+
+    /* Auto Reply Tab */
+    .autoreply-area {
+      flex: 1;
+      /* ← must have this to fill the space */
+      display: none;
+      flex-direction: column;
+      background: #fafafa;
+      overflow-y: auto;
+      padding: 28px;
+      min-width: 0;
+      /* ← prevents overflow in flex containers */
+    }
+
+    .autoreply-area h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 4px;
+    }
+
+    .autoreply-area>p {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .autoreply-section {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .autoreply-section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 14px;
+    }
+
+    .autoreply-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-slider:before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+      background: #111;
+    }
+
+    .toggle-switch input:checked+.toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #111;
+    }
+
+    .days-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .day-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .day-btn.selected {
+      background: #111;
+      border-color: #111;
+      color: white;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .time-row label {
+      font-size: 13px;
+      color: #555;
+      width: 40px;
+      flex-shrink: 0;
+    }
+
+    .time-input {
+      padding: 9px 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      background: #fafafa;
+      transition: border-color 0.2s;
+    }
+
+    .time-input:focus {
+      border-color: #111;
+      background: white;
+    }
+
+    .autoreply-save-btn {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+
+    .autoreply-save-btn:hover {
+      background: #333;
+    }
+
+    .autoreply-result {
+      font-size: 13px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .autoreply-result.success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Auto reply message bubble */
+    .msg.auto {
+      align-items: flex-start;
+    }
+
+    .msg.auto .msg-bubble {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      border-bottom-left-radius: 4px;
+      font-style: italic;
+    }
+
+    .auto-badge {
+      font-size: 10px;
+      color: #0369a1;
+      font-weight: 600;
+      margin-top: 3px;
+      padding: 0 2px;
+    }
+
+    /* Internal agent chat sidebar */
+    .agent-chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      min-height: 0;
+      display: none;
+    }
+
+    .agent-chat-header {
+      padding: 10px 12px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
   </style>
 </head>
 
@@ -1357,28 +1584,43 @@
         </button>
         <button class="nav-btn" id="nav-contacts" onclick="switchTab('contacts')">
           👤
-          <span>Contacts</span>
+          <span>Contact</span>
         </button>
         <button class="nav-btn" id="nav-agents" onclick="switchTab('agents')" style="display:none;">
           👥
-          <span>Agents</span>
+          <span>Agent</span>
+        </button>
+        <button class="nav-btn" id="nav-autoreply" onclick="switchTab('autoreply')" style="display:none;">
+          🤖
+          <span>Auto</span>
         </button>
       </div>
       <div class="sidebar">
         <div class="sidebar-top">
           <div class="sidebar-brand">
             CS Dashboard
-            <button onclick="refreshPage()" style="
-    float: right;
-    background: transparent;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    padding: 3px 8px;
-    font-size: 13px;
-    cursor: pointer;
-    color: #888;
-    font-family: inherit;
-  ">↻</button>
+            <div style="float:right; display:flex; gap:6px;">
+              <button id="mute-btn" onclick="toggleMute()" title="Toggle sound" style="
+      background: transparent;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #888;
+      font-family: inherit;
+    ">🔔</button>
+              <button onclick="refreshPage()" style="
+      background: transparent;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: #888;
+      font-family: inherit;
+    ">↻</button>
+            </div>
           </div>
           <div class="agent-info">
             <div class="agent-info-name" id="agent-name"></div>
@@ -1390,6 +1632,13 @@
         </div>
         <div class="sidebar-list" id="chat-list">
           <div class="empty-list">No conversations</div>
+          <div class="agent-chat-header" id="customer-chat-header"
+            style="padding:10px 12px 6px; font-size:11px; font-weight:600; color:#aaa; text-transform:uppercase; letter-spacing:0.5px; display:none;">
+            Customers</div>
+        </div>
+        <!-- Internal agent chat list (owner only, shown in agents tab) -->
+        <div class="agent-chat-list" id="agent-chat-list">
+          <div class="agent-chat-header">Agents</div>
         </div>
         <div class="sidebar-bottom">
           <button class="logout-btn" onclick="logout()">Sign out</button>
@@ -1406,14 +1655,14 @@
                 <div style="display:flex; align-items:center; gap:8px;">
                   <div class="chat-header-name" id="chat-phone"></div>
                   <button id="edit-name-btn" onclick="openEditNameModal()" style="
-          background: transparent;
-          border: none;
-          font-size: 12px;
-          color: #aaa;
-          cursor: pointer;
-          padding: 2px 6px;
-          border-radius: 4px;
-        ">✏️</button>
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    color: #aaa;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+  ">✏️</button>
                 </div>
                 <div class="chat-header-sub" id="chat-sub"></div>
               </div>
@@ -1485,6 +1734,61 @@
         </div>
       </div>
 
+      <!-- Auto Reply Area -->
+      <div class="autoreply-area" id="autoreply-area" style="display:none;">
+        <h2>🤖 Auto Reply</h2>
+        <p>Automatically reply to customers outside operational hours when all agents are offline.</p>
+
+        <div class="autoreply-section">
+          <h3>Status</h3>
+          <div class="autoreply-toggle">
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoreply-enabled" />
+              <span class="toggle-slider"></span>
+            </label>
+            <span class="toggle-label" id="autoreply-status-label">Disabled</span>
+          </div>
+          <p style="font-size:12px; color:#aaa; margin-top:4px;">
+            Auto-reply only sends when ALL agents are offline and outside operational hours.
+            Only sent once per customer per day.
+          </p>
+        </div>
+
+        <div class="autoreply-section">
+          <h3>Operational Days</h3>
+          <div class="days-picker">
+            <button class="day-btn" data-day="0" onclick="toggleDay(this)">Su</button>
+            <button class="day-btn" data-day="1" onclick="toggleDay(this)">Mo</button>
+            <button class="day-btn" data-day="2" onclick="toggleDay(this)">Tu</button>
+            <button class="day-btn" data-day="3" onclick="toggleDay(this)">We</button>
+            <button class="day-btn" data-day="4" onclick="toggleDay(this)">Th</button>
+            <button class="day-btn" data-day="5" onclick="toggleDay(this)">Fr</button>
+            <button class="day-btn" data-day="6" onclick="toggleDay(this)">Sa</button>
+          </div>
+          <p style="font-size:12px; color:#aaa;">Selected days = your operational/working days.</p>
+        </div>
+
+        <div class="autoreply-section">
+          <h3>Operational Hours (WIB)</h3>
+          <div class="time-row">
+            <label>Open</label>
+            <input class="time-input" type="time" id="autoreply-start" value="09:00" />
+          </div>
+          <div class="time-row">
+            <label>Close</label>
+            <input class="time-input" type="time" id="autoreply-end" value="17:00" />
+          </div>
+        </div>
+
+        <div class="autoreply-section">
+          <h3>Auto Reply Message</h3>
+          <textarea class="broadcast-textarea" id="autoreply-message" placeholder="Type your auto-reply message..."
+            style="height:120px;"></textarea>
+        </div>
+
+        <button class="autoreply-save-btn" onclick="saveAutoReply()">Save Settings</button>
+        <div class="autoreply-result" id="autoreply-result"></div>
+      </div>
       <!-- Add / Edit Contact Modal -->
       <div id="contact-modal">
         <div class="modal-card">
@@ -1547,6 +1851,57 @@
         </div>
       </div>
 
+      <!-- Agent Info Modal -->
+      <div id="agent-info-modal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:center;">
+        <div class="modal-card" style="width:380px;">
+          <h3>Agent Info</h3>
+          <div id="agent-info-view">
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Full Name</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="info-name"></div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Username</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="info-username"></div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Password</div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div style="font-size:14px; font-weight:500; color:#111; letter-spacing:3px;" id="info-password">
+                    ••••••••</div>
+                  <button onclick="togglePasswordVisibility()"
+                    style="background:transparent; border:none; font-size:12px; color:#aaa; cursor:pointer;"
+                    id="show-password-btn">Show</button>
+                </div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Created At</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="info-created-at"></div>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="modal-btn cancel" onclick="closeAgentInfoModal()">Close</button>
+              <button class="modal-btn confirm" onclick="switchToEditAgent()">✏️ Edit</button>
+            </div>
+          </div>
+
+          <!-- Edit form (hidden by default) -->
+          <div id="agent-info-edit" style="display:none;">
+            <input class="modal-input" type="text" id="edit-agent-name" placeholder="Full name" />
+            <input class="modal-input" type="text" id="edit-agent-username" placeholder="Username" />
+            <input class="modal-input" type="password" id="edit-agent-password"
+              placeholder="New password (leave blank to keep)" />
+            <div class="modal-error" id="edit-agent-error"></div>
+            <div class="modal-actions">
+              <button class="modal-btn cancel" onclick="switchToViewAgent()">Cancel</button>
+              <button class="modal-btn confirm" onclick="confirmEditAgent()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="edit-name-modal"
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:center;">
         <div class="modal-card">
@@ -1589,6 +1944,50 @@
             <button class="modal-btn cancel" onclick="closeDeleteContactModal()">Cancel</button>
             <button class="modal-btn confirm" style="background:#e53e3e; border-color:#e53e3e;"
               onclick="confirmDeleteContact()">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Info Modal -->
+      <div id="contact-info-modal"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.3); z-index:9998; align-items:center; justify-content:center;">
+        <div class="modal-card" style="width:360px;">
+          <h3>Contact Info</h3>
+
+          <!-- View mode -->
+          <div id="contact-info-view">
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Full Name</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="contact-info-name"></div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Phone Number</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="contact-info-phone"></div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Added By</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="contact-info-created-by"></div>
+              </div>
+              <div style="padding:12px 14px; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px;">
+                <div style="font-size:11px; color:#aaa; margin-bottom:3px;">Created At</div>
+                <div style="font-size:14px; font-weight:500; color:#111;" id="contact-info-created-at"></div>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button class="modal-btn cancel" onclick="closeContactInfoModal()">Close</button>
+              <button class="modal-btn confirm" onclick="switchToEditContact()">✏️ Edit</button>
+            </div>
+          </div>
+
+          <!-- Edit mode -->
+          <div id="contact-info-edit" style="display:none;">
+            <input class="modal-input" type="text" id="edit-contact-name" placeholder="Full name" />
+            <div class="modal-error" id="edit-contact-error"></div>
+            <div class="modal-actions">
+              <button class="modal-btn cancel" onclick="switchToViewContact()">Cancel</button>
+              <button class="modal-btn confirm" onclick="confirmEditContact()">Save Changes</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1702,11 +2101,15 @@
       });
       const data = await res.json();
       if (data.success) {
-        // remove from local list
         allContactsList = allContactsList.filter(c => c.phone !== deletingContactPhone);
         delete contacts[deletingContactPhone];
         closeDeleteContactModal();
         renderContacts(document.getElementById('contacts-search').value);
+      } else {
+        // show error inside modal
+        const desc = document.getElementById('delete-contact-desc');
+        desc.textContent = data.message || 'Failed to delete contact.';
+        desc.style.color = '#e53e3e';
       }
     }
 
@@ -1729,6 +2132,156 @@
       selectChat(phone);
     }
 
+    let isMuted = localStorage.getItem('cs_muted') === 'true';
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      localStorage.setItem('cs_muted', isMuted);
+      updateMuteBtn();
+    }
+
+    function updateMuteBtn() {
+      const btn = document.getElementById('mute-btn');
+      if (!btn) return;
+      btn.textContent = isMuted ? '🔕' : '🔔';
+      btn.title = isMuted ? 'Unmute notifications' : 'Mute notifications';
+      btn.style.color = isMuted ? '#ccc' : '#888';
+    }
+
+    function playNotification() {
+      if (isMuted) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // first tone
+        const o1 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        o1.connect(g1);
+        g1.connect(ctx.destination);
+        o1.frequency.value = 880;
+        o1.type = 'sine';
+        g1.gain.setValueAtTime(0.3, ctx.currentTime);
+        g1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+        o1.start(ctx.currentTime);
+        o1.stop(ctx.currentTime + 0.3);
+
+        // second tone
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.connect(g2);
+        g2.connect(ctx.destination);
+        o2.frequency.value = 1100;
+        o2.type = 'sine';
+        g2.gain.setValueAtTime(0.3, ctx.currentTime + 0.15);
+        g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        o2.start(ctx.currentTime + 0.15);
+        o2.stop(ctx.currentTime + 0.5);
+      } catch (e) {
+        console.log('Audio not available:', e);
+      }
+    }
+
+    // ── Auto Reply ──────────────────────────────────────────────
+
+    function toggleDay(btn) {
+      btn.classList.toggle('selected');
+    }
+
+    async function loadAutoReply() {
+      const res = await fetch('/api/auto-reply', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!data) return;
+
+      document.getElementById('autoreply-enabled').checked = data.enabled;
+      document.getElementById('autoreply-status-label').textContent = data.enabled ? 'Enabled' : 'Disabled';
+      document.getElementById('autoreply-start').value = data.start_time?.slice(0, 5) || '09:00';
+      document.getElementById('autoreply-end').value = data.end_time?.slice(0, 5) || '17:00';
+      document.getElementById('autoreply-message').value = data.message || '';
+
+      // highlight active days
+      const activeDays = data.active_days?.split(',').map(Number) || [];
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.classList.toggle('selected', activeDays.includes(Number(btn.dataset.day)));
+      });
+    }
+
+    document.getElementById('autoreply-enabled')?.addEventListener('change', function () {
+      document.getElementById('autoreply-status-label').textContent = this.checked ? 'Enabled' : 'Disabled';
+    });
+
+    async function saveAutoReply() {
+      const enabled = document.getElementById('autoreply-enabled').checked;
+      const message = document.getElementById('autoreply-message').value.trim();
+      const start_time = document.getElementById('autoreply-start').value;
+      const end_time = document.getElementById('autoreply-end').value;
+      const selectedDays = [...document.querySelectorAll('.day-btn.selected')].map(b => b.dataset.day);
+      const resultEl = document.getElementById('autoreply-result');
+      const btn = document.querySelector('.autoreply-save-btn');
+
+      if (!message) {
+        resultEl.style.display = 'block';
+        resultEl.className = 'autoreply-result error';
+        resultEl.textContent = '⚠️ Please enter an auto-reply message.';
+        return;
+      }
+
+      if (selectedDays.length === 0) {
+        resultEl.style.display = 'block';
+        resultEl.className = 'autoreply-result error';
+        resultEl.textContent = '⚠️ Please select at least one operational day.';
+        return;
+      }
+
+      // Loading state
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      btn.style.background = '#555';
+      resultEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/auto-reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ enabled, message, start_time, end_time, active_days: selectedDays.join(',') })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          // Success state on button
+          btn.textContent = '✅ Saved!';
+          btn.style.background = '#16a34a';
+          btn.disabled = false;
+
+          resultEl.style.display = 'block';
+          resultEl.className = 'autoreply-result success';
+          resultEl.textContent = `✅ Settings saved — auto-reply is ${enabled ? 'enabled' : 'disabled'}.`;
+
+          setTimeout(() => {
+            btn.textContent = 'Save Settings';
+            btn.style.background = '#111';
+            resultEl.style.display = 'none';
+          }, 2500);
+        } else {
+          throw new Error('Failed');
+        }
+      } catch (err) {
+        btn.textContent = '❌ Failed';
+        btn.style.background = '#e53e3e';
+        btn.disabled = false;
+
+        resultEl.style.display = 'block';
+        resultEl.className = 'autoreply-result error';
+        resultEl.textContent = '❌ Failed to save settings. Please try again.';
+
+        setTimeout(() => {
+          btn.textContent = 'Save Settings';
+          btn.style.background = '#111';
+        }, 2500);
+      }
+    }
     function refreshPage() {
       window.removeEventListener('beforeunload', beforeUnloadHandler);
       document.getElementById('loading-screen').style.display = 'flex';
@@ -1770,24 +2323,37 @@
       previewImg.src = URL.createObjectURL(file);
       preview.style.display = 'flex';
     }
+
     async function showDashboard() {
+      updateMuteBtn();
       document.getElementById('login-page').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
       document.getElementById('agent-name').textContent = agentInfo.name;
-      updateButtonStates();
 
       if (agentInfo.role === 'owner') {
-        document.getElementById('navbar').style.display = 'flex';
-        document.getElementById('online-toggle').style.display = 'none';
-        document.getElementById('nav-agents').style.display = 'flex';
-        document.getElementById('nav-broadcast').style.display = 'none';
+        // show/hide nav buttons safely
+        const navBroadcast = document.getElementById('nav-broadcast');
+        const navAgents = document.getElementById('nav-agents');
+        const navContacts = document.getElementById('nav-contacts');
+        const navAutoreply = document.getElementById('nav-autoreply');
+        const onlineToggle = document.getElementById('online-toggle');
+        const navbar = document.getElementById('navbar');
+
+        if (navbar) navbar.style.display = 'flex';
+        if (onlineToggle) onlineToggle.style.display = 'none';
+        if (navBroadcast) navBroadcast.style.display = 'flex';
+        if (navAgents) navAgents.style.display = 'flex';
+        if (navContacts) navContacts.style.display = 'flex';
+        if (navAutoreply) navAutoreply.style.display = 'flex';
+
         await loadContacts();
         await loadOwnerOverview();
+        await loadInternalAgentSidebar();
       } else {
+        updateButtonStates();
         await loadContacts();
         await loadConversations();
       }
-      await loadContacts();
     }
 
     socket.on('contact_updated', ({ phone, name }) => {
@@ -1817,7 +2383,8 @@
       }
 
       list.innerHTML = '';
-      filtered.forEach(({ phone, name }) => {
+      filtered.forEach((c) => {
+        const { phone, name } = c;
         const card = document.createElement('div');
         card.className = 'contact-card';
         card.innerHTML = `
@@ -1830,22 +2397,22 @@
       </div>
       <div class="contact-actions">
         <button class="contact-edit-btn"
-  onclick="openContactModal('${phone}', '${name.replace(/'/g, "\\'")}')"
-  ${!isOnline && agentInfo?.role !== 'owner' ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>Edit</button>
+  onclick="openContactInfoModal('${phone}', '${name.replace(/'/g, "\\'")}')"
+  ${!isOnline && agentInfo?.role !== 'owner' ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>Info</button>
 <button class="contact-chat-btn"
   onclick="openStartChatModal('${phone}', '${name.replace(/'/g, "\\'")}')"
-  ${!isOnline && agentInfo?.role !== 'owner' ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>💬 Chat</button>
-      </div>
+  ${!isOnline && agentInfo?.role !== 'owner' ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>Chat</button>
     `;
 
         // Long press to delete — owner only
-        if (agentInfo?.role === 'owner') {
+        // Long press to delete — owner can delete any, agent can delete their own
+        const canDelete = agentInfo?.role === 'owner' || c?.created_by === agentInfo?.id;
+        if (canDelete) {
           card.addEventListener('mousedown', () => {
             contactPressTimer = setTimeout(() => openDeleteContactModal(phone, name), 800);
           });
           card.addEventListener('mouseup', () => clearTimeout(contactPressTimer));
           card.addEventListener('mouseleave', () => clearTimeout(contactPressTimer));
-          // touch support for mobile
           card.addEventListener('touchstart', () => {
             contactPressTimer = setTimeout(() => openDeleteContactModal(phone, name), 800);
           });
@@ -1860,6 +2427,70 @@
     function filterContacts() {
       const q = document.getElementById('contacts-search').value;
       renderContacts(q);
+    }
+
+    let viewingContact = null;
+
+    async function openContactInfoModal(phone, name) {
+      // fetch fresh data from server
+      const res = await fetch(`/api/contacts/${encodeURIComponent(phone)}/info`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+
+      viewingContact = data;
+
+      document.getElementById('contact-info-name').textContent = data.name;
+      document.getElementById('contact-info-phone').textContent = data.phone;
+      document.getElementById('contact-info-created-by').textContent = data.created_by_name || 'Unknown';
+      const d = new Date(data.created_at);
+      const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+      const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' });
+      document.getElementById('contact-info-created-at').textContent = `${date}, ${time}`;
+
+      document.getElementById('contact-info-view').style.display = 'block';
+      document.getElementById('contact-info-edit').style.display = 'none';
+      document.getElementById('contact-info-modal').style.display = 'flex';
+    }
+
+    function closeContactInfoModal() {
+      document.getElementById('contact-info-modal').style.display = 'none';
+      viewingContact = null;
+    }
+
+    function switchToEditContact() {
+      document.getElementById('edit-contact-name').value = viewingContact.name;
+      document.getElementById('edit-contact-error').textContent = '';
+      document.getElementById('contact-info-view').style.display = 'none';
+      document.getElementById('contact-info-edit').style.display = 'block';
+    }
+
+    function switchToViewContact() {
+      document.getElementById('contact-info-view').style.display = 'block';
+      document.getElementById('contact-info-edit').style.display = 'none';
+    }
+
+    async function confirmEditContact() {
+      const name = document.getElementById('edit-contact-name').value.trim();
+      const errEl = document.getElementById('edit-contact-error');
+      if (!name) { errEl.textContent = 'Name is required.'; return; }
+
+      const res = await fetch('/api/contacts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ phone: viewingContact.phone, name })
+      });
+
+      if (res.ok) {
+        contacts[viewingContact.phone] = name;
+        const existing = allContactsList.find(c => c.phone === viewingContact.phone);
+        if (existing) existing.name = name;
+        closeContactInfoModal();
+        renderContacts(document.getElementById('contacts-search').value);
+        renderSidebar();
+      } else {
+        errEl.textContent = 'Failed to save changes.';
+      }
     }
 
     // ── Load contacts from server ──
@@ -2016,6 +2647,13 @@
       data.forEach(({ phone, messages }) => {
         chatHistory[phone] = messages || [];
       });
+
+      // load internal messages with owner
+      const internalRes = await fetch(`/api/internal/${agentInfo.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      internalHistory['owner'] = await internalRes.json();
+
       renderSidebar();
     }
 
@@ -2052,20 +2690,62 @@
     function switchTab(tab) {
       const chatArea = document.querySelector('.chat-area');
       const broadcastArea = document.getElementById('broadcast-area');
+      const agentsArea = document.getElementById('agents-area');
+      const contactsArea = document.getElementById('contacts-area');
+      const autoreplyArea = document.getElementById('autoreply-area'); // ← add
       const navChat = document.getElementById('nav-chat');
       const navBroadcast = document.getElementById('nav-broadcast');
+      const navAgents = document.getElementById('nav-agents');
+      const navContacts = document.getElementById('nav-contacts');
+      const navAutoreply = document.getElementById('nav-autoreply'); // ← add
+
+      chatArea.style.display = 'none';
+      broadcastArea.style.display = 'none';
+      agentsArea.style.display = 'none';
+      contactsArea.style.display = 'none';
+      if (autoreplyArea) autoreplyArea.style.display = 'none'; // ← add
+      [navChat, navBroadcast, navAgents, navContacts, navAutoreply]
+        .forEach(b => b?.classList.remove('active'));
 
       if (tab === 'chat') {
         chatArea.style.display = 'flex';
-        broadcastArea.style.display = 'none';
         navChat.classList.add('active');
-        navBroadcast.classList.remove('active');
-      } else {
-        chatArea.style.display = 'none';
+        document.getElementById('agent-chat-list').style.display = 'none';
+        document.getElementById('chat-list').style.display = 'block';
+      } else if (tab === 'broadcast') {
         broadcastArea.style.display = 'flex';
-        navChat.classList.remove('active');
         navBroadcast.classList.add('active');
+        document.getElementById('agent-chat-list').style.display = 'none';
+        document.getElementById('chat-list').style.display = 'block';
         loadBroadcastCustomers();
+      } else if (tab === 'agents') {
+        agentsArea.style.display = 'flex';
+        navAgents.classList.add('active');
+        loadAgents();
+
+        // show agent chat sidebar, hide customer chat sidebar
+        document.getElementById('agent-chat-list').style.display = 'block';
+        document.getElementById('chat-list').style.display = 'none';
+      } else if (tab === 'contacts') {
+        contactsArea.style.display = 'flex';
+        navContacts.classList.add('active');
+        loadContactsList();
+        document.getElementById('agent-chat-list').style.display = 'none';
+        document.getElementById('chat-list').style.display = 'block';
+
+      } else if (tab === 'autoreply') {
+        console.log('autoreply tab clicked');
+        console.log('autoreplyArea element:', autoreplyArea);
+        document.getElementById('agent-chat-list').style.display = 'none';
+        document.getElementById('chat-list').style.display = 'block';
+        if (autoreplyArea) {
+          autoreplyArea.style.display = 'flex';
+          console.log('display set to flex');
+        } else {
+          console.log('autoreplyArea is NULL - div missing from HTML');
+        }
+        navAutoreply?.classList.add('active');
+        loadAutoReply();
       }
     }
 
@@ -2092,6 +2772,97 @@
     `;
         list.appendChild(item);
       });
+    }
+
+    let viewingAgent = null;
+    let agentRawPassword = '';
+    let passwordVisible = false;
+
+    async function openAgentInfoModal(agentId) {
+      const res = await fetch(`/api/agents/${agentId}/info`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!data) return;
+
+      viewingAgent = data;
+      agentRawPassword = data.plain_password || '';
+      passwordVisible = false;
+
+      document.getElementById('info-name').textContent = data.name;
+      document.getElementById('info-username').textContent = data.username;
+      document.getElementById('info-password').textContent = '••••••••';
+      document.getElementById('info-password').style.letterSpacing = '3px';
+      document.getElementById('show-password-btn').textContent = 'Show';
+      const d = new Date(data.created_at);
+      const date = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+      const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' });
+      document.getElementById('info-created-at').textContent = `${date}, ${time}`;
+
+      // reset to view mode
+      document.getElementById('agent-info-view').style.display = 'block';
+      document.getElementById('agent-info-edit').style.display = 'none';
+      document.getElementById('agent-info-modal').style.display = 'flex';
+    }
+
+    function closeAgentInfoModal() {
+      document.getElementById('agent-info-modal').style.display = 'none';
+      viewingAgent = null;
+    }
+
+    function togglePasswordVisibility() {
+      passwordVisible = !passwordVisible;
+      const el = document.getElementById('info-password');
+      const btn = document.getElementById('show-password-btn');
+      if (passwordVisible) {
+        el.textContent = agentRawPassword || '(encrypted — reset to view)';
+        el.style.letterSpacing = 'normal';
+        btn.textContent = 'Hide';
+      } else {
+        el.textContent = '••••••••';
+        el.style.letterSpacing = '3px';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function switchToEditAgent() {
+      document.getElementById('edit-agent-name').value = viewingAgent.name;
+      document.getElementById('edit-agent-username').value = viewingAgent.username;
+      document.getElementById('edit-agent-password').value = '';
+      document.getElementById('edit-agent-error').textContent = '';
+      document.getElementById('agent-info-view').style.display = 'none';
+      document.getElementById('agent-info-edit').style.display = 'block';
+    }
+
+    function switchToViewAgent() {
+      document.getElementById('agent-info-view').style.display = 'block';
+      document.getElementById('agent-info-edit').style.display = 'none';
+    }
+
+    async function confirmEditAgent() {
+      const name = document.getElementById('edit-agent-name').value.trim();
+      const username = document.getElementById('edit-agent-username').value.trim();
+      const password = document.getElementById('edit-agent-password').value.trim();
+      const errEl = document.getElementById('edit-agent-error');
+
+      if (!name || !username) {
+        errEl.textContent = 'Name and username are required.';
+        return;
+      }
+
+      const res = await fetch(`/api/agents/${viewingAgent.id}/edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ name, username, password: password || null })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        closeAgentInfoModal();
+        loadAgents(); // refresh agent list
+      } else {
+        errEl.textContent = data.message || 'Failed to save changes.';
+      }
     }
 
     async function sendBroadcast() {
@@ -2147,6 +2918,7 @@
       chatHistory[from].push({ sender: 'customer', text, media_url: mediaUrl, media_type: mediaType, created_at: new Date().toISOString() });
       activeChats.add(from);
       seenChats.delete(from);
+      playNotification();
       renderSidebar();
       if (selectedPhone === from) renderMessages();
     });
@@ -2155,7 +2927,7 @@
     socket.on('reply_sent', ({ to, text, mediaUrl, mediaType, senderName }) => {
       if (!chatHistory[to]) chatHistory[to] = [];
       chatHistory[to].push({
-        sender: 'agent',
+        sender: senderName === 'Auto Reply' ? 'auto' : 'agent',
         sender_name: senderName || null,
         text,
         media_url: mediaUrl,
@@ -2197,6 +2969,7 @@
       chatHistory[from].push({ sender: 'customer', text, created_at: new Date().toISOString() });
       ownerChatMeta[from] = { agentName: null, status: 'queued' };
       activeChats.add(from);
+      playNotification();
       renderSidebar();
     });
 
@@ -2236,71 +3009,35 @@
       const { assigned, queued } = await overviewRes.json();
       const allConv = await convRes.json();
 
-      console.log('assigned:', assigned);
-      console.log('queued:', queued);
-      console.log('allConv:', allConv.length);
-
+      // Load all message history
       allConv.forEach(({ phone, messages }) => {
         chatHistory[phone] = messages || [];
       });
+
+      // Build a lookup of assigned phones → agent name from DB
+      const assignedMap = {};
       assigned.forEach(({ phone, agentName }) => {
-        ownerChatMeta[phone] = { agentName, status: 'assigned' };
-        activeChats.add(phone);
-      });
-      queued.forEach(({ phone, agentName }) => {
-        ownerChatMeta[phone] = { agentName, status: 'queued' };
-        activeChats.add(phone);
+        assignedMap[phone] = agentName;
       });
 
-      await Promise.all(allConv.map(async ({ phone }) => {
-        if (!ownerChatMeta[phone]) {
-          const res = await fetch(`/api/owner/agent-for/${phone}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          const { agentName } = await res.json();
-          ownerChatMeta[phone] = { agentName, status: 'closed' };
+      // For every conversation, set correct meta from DB assignments
+      allConv.forEach(({ phone }) => {
+        if (assignedMap[phone]) {
+          ownerChatMeta[phone] = { agentName: assignedMap[phone], status: 'assigned' };
+        } else {
+          ownerChatMeta[phone] = { agentName: null, status: 'queued' };
         }
-      }));
+        // All conversations show in sidebar — none marked activeChats (no green)
+      });
+
+      // Queued (in-memory queue, may be empty after restart — that's fine)
+      queued.forEach(({ phone, agentName }) => {
+        ownerChatMeta[phone] = { agentName, status: 'queued' };
+      });
 
       renderSidebar();
     }
-
     let deactivatingAgentId = null;
-
-    function switchTab(tab) {
-      const chatArea = document.querySelector('.chat-area');
-      const broadcastArea = document.getElementById('broadcast-area');
-      const agentsArea = document.getElementById('agents-area');
-      const contactsArea = document.getElementById('contacts-area');
-      const navChat = document.getElementById('nav-chat');
-      const navBroadcast = document.getElementById('nav-broadcast');
-      const navAgents = document.getElementById('nav-agents');
-      const navContacts = document.getElementById('nav-contacts');
-
-      // hide all
-      chatArea.style.display = 'none';
-      broadcastArea.style.display = 'none';
-      agentsArea.style.display = 'none';
-      contactsArea.style.display = 'none';
-      [navChat, navBroadcast, navAgents, navContacts].forEach(b => b?.classList.remove('active'));
-
-      if (tab === 'chat') {
-        chatArea.style.display = 'flex';
-        navChat.classList.add('active');
-      } else if (tab === 'broadcast') {
-        broadcastArea.style.display = 'flex';
-        navBroadcast.classList.add('active');
-        loadBroadcastCustomers();
-      } else if (tab === 'agents') {
-        agentsArea.style.display = 'flex';
-        navAgents.classList.add('active');
-        loadAgents();
-      } else if (tab === 'contacts') {
-        contactsArea.style.display = 'flex';
-        navContacts.classList.add('active');
-        loadContactsList();
-      }
-    }
 
     async function loadAgents() {
       const res = await fetch('/api/agents', {
@@ -2332,10 +3069,18 @@
           </div>
         </div>
       </div>
-      ${agent.active
+      <div style="display:flex; gap:8px; align-items:center;">
+  <button
+    style="padding:7px 12px; background:transparent; border:1px solid #e0e0e0; border-radius:8px; font-family:inherit; font-size:12px; font-weight:500; color:#888; cursor:pointer;"
+    onclick="openAgentInfoModal('${agent.id}')">Info</button>
+  <button
+    style="padding:7px 12px; background:#111; border:1px solid #111; border-radius:8px; font-family:inherit; font-size:12px; font-weight:500; color:white; cursor:pointer;"
+    onclick="openInternalChat('${agent.id}', '${agent.name}')">💬 Chat</button>
+  ${agent.active
             ? `<button class="deactivate-btn" onclick="openDeactivateModal('${agent.id}', '${agent.name}')">Deactivate</button>`
             : `<span class="deactivated-tag">Deactivated</span>`
           }
+</div>
     `;
 
         if (!agent.active) {
@@ -2433,7 +3178,7 @@
             .forEach(a => {
               const opt = document.createElement('option');
               opt.value = a.id;
-              opt.textContent = `${a.name} (${a.chatCount} active chats)`;
+              opt.textContent = `${a.name}`;
               select.appendChild(opt);
             });
           if (select.options.length === 0) {
@@ -2487,11 +3232,37 @@
     function renderSidebar() {
       const list = document.getElementById('chat-list');
       const phones = Object.keys(chatHistory);
-      if (phones.length === 0) {
+      list.innerHTML = '';
+
+      // ── Pin owner chat at top for agents ──
+      if (agentInfo.role !== 'owner') {
+        const ownerMsgs = internalHistory['owner'] || [];
+        const lastOwner = ownerMsgs.slice(-1)[0];
+        const ownerPreview = lastOwner
+          ? (lastOwner.from_id === 'owner' ? `Owner: ${lastOwner.text}` : `You: ${lastOwner.text}`)
+          : 'No messages yet';
+        const ownerTime = lastOwner ? getChatTimestamp(lastOwner.created_at) : '';
+
+        const pinned = document.createElement('div');
+        pinned.className = 'chat-item' + (selectedInternalAgent === 'owner' ? ' active' : '');
+        pinned.style.cssText = 'border-left:3px solid #7c3aed; background:#faf5ff;';
+        pinned.innerHTML = `
+      <div class="chat-item-top" style="display:flex; align-items:center; justify-content:space-between;">
+        <span class="chat-item-phone">Owner</span>
+        <span style="font-size:11px; color:#ccc;">${ownerTime}</span>
+      </div>
+      <div class="chat-item-preview">${ownerPreview}</div>
+    `;
+        pinned.onclick = () => openAgentInternalChat();
+        list.appendChild(pinned);
+      }
+
+      if (phones.length === 0 && agentInfo.role !== 'owner') {
+        // still show pinned owner, just no customers below
+      } else if (phones.length === 0) {
         list.innerHTML = '<div class="empty-list">No conversations</div>';
         return;
       }
-      list.innerHTML = '';
 
       phones.sort((a, b) => {
         const lastA = chatHistory[a]?.slice(-1)[0]?.created_at || '';
@@ -2504,7 +3275,6 @@
         const last = msgs.slice(-1)[0];
         const isActive = activeChats.has(phone);
         const isSeen = seenChats.has(phone);
-
         const preview = last
           ? (agentInfo.role === 'owner'
             ? (last.text || '📷 Image')
@@ -2521,13 +3291,13 @@
           const meta = ownerChatMeta[phone];
           const status = meta?.status;
 
-          if (status !== 'closed') {
-            className += ' new-customer';
+          if (status === 'queued') {
+            className += ' new-customer'; // only unassigned/queued chats get green
           }
 
-          agentTag = meta?.agentName && status === 'closed'
+          agentTag = meta?.agentName
             ? `<span style="font-size:11px; color:#555; background:#f0f0f0; padding:2px 8px; border-radius:10px; white-space:nowrap;">${meta.agentName}</span>`
-            : '';
+            : `<span style="font-size:11px; color:#f59e0b; background:#fef9c3; padding:2px 8px; border-radius:10px;">Unassigned</span>`;
         } else {
           className += (isActive && !isSeen ? ' active-chat' : '') + (isActive && isSeen ? ' seen-chat' : '');
           statusLabel = isActive
@@ -2544,7 +3314,10 @@
     <span class="chat-item-phone">${getDisplayName(phone)}</span>
     ${agentInfo.role === 'owner' ? agentTag : statusLabel}
   </div>
-  <div class="chat-item-preview">${preview}</div>
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-top:3px;">
+    <div class="chat-item-preview" style="margin-top:0;">${preview}</div>
+    <div style="font-size:11px; color:#ccc; white-space:nowrap; margin-left:8px; flex-shrink:0;">${getChatTimestamp(last?.created_at)}</div>
+  </div>
 `;
         div.onclick = () => {
           switchTab('chat');
@@ -2609,9 +3382,15 @@
         });
 
         const div = document.createElement('div');
-        div.className = `msg ${msg.sender}`;
+        div.className = `msg ${msg.sender === 'auto' ? 'auto' : msg.sender}`;
 
-        if (msg.media_url && msg.media_type?.startsWith('image/')) {
+        if (msg.sender === 'auto') {
+          div.innerHTML = `
+    <div class="msg-bubble">${msg.text || ''}</div>
+    <div class="auto-badge">🤖 Auto Reply</div>
+    <div class="msg-time">${time}</div>
+  `;
+        } else if (msg.media_url && msg.media_type?.startsWith('image/')) {
           div.innerHTML = `
         <div class="msg-bubble" style="padding:6px;">
           <img src="${msg.media_url}" class="msg-image" onclick="window.open('${msg.media_url}')" />
@@ -2620,18 +3399,136 @@
       `;
         } else {
           const isOwnerMsg = msg.sender === 'agent' && msg.sender_name === 'Owner';
-          const ownerBadge = isOwnerMsg
-            ? `<div class="owner-badge">👑 Owner replied</div>`
-            : (msg.sender === 'agent' && msg.sender_name
-              ? `<div class="owner-badge" style="color:#6b7280;">✍️ ${msg.sender_name}</div>`
-              : '');
           div.innerHTML = `
-    <div class="msg-bubble ${isOwnerMsg ? 'owner-msg' : ''}">${msg.text || ''}</div>
-    <div class="msg-time">${time}</div>
-    ${ownerBadge}
-  `;
+  <div class="msg-bubble ${isOwnerMsg ? 'owner-msg' : ''}">${msg.text || ''}</div>
+  <div class="msg-time">${time}</div>
+`;
         }
 
+        box.appendChild(div);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ── Internal Agent Chat ─────────────────────────────────────
+
+    const internalHistory = {}; // { agentId: [messages] }
+    let internalAgents = [];    // list of agents for sidebar
+    let selectedInternalAgent = null; // currently open internal chat
+
+    async function loadInternalAgentSidebar() {
+      const res = await fetch('/api/agents', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      internalAgents = await res.json();
+      renderAgentChatList();
+    }
+
+    function renderAgentChatList() {
+      const list = document.getElementById('agent-chat-list');
+      list.innerHTML = '<div class="agent-chat-header">Agents</div>';
+
+      internalAgents.forEach(agent => {
+        const msgs = internalHistory[agent.id] || [];
+        const last = msgs.slice(-1)[0];
+        const preview = last
+          ? (last.from_id === 'owner' ? `You: ${last.text}` : last.text)
+          : 'No messages yet';
+        const time = last ? getChatTimestamp(last.created_at) : '';
+        const isSelected = selectedInternalAgent === agent.id;
+
+        const div = document.createElement('div');
+        div.className = 'chat-item' + (isSelected ? ' active' : '');
+        div.innerHTML = `
+      <div class="chat-item-top" style="display:flex; align-items:center; justify-content:space-between;">
+        <span class="chat-item-phone">${agent.name}</span>
+        <span style="font-size:11px; color:#ccc;">${time}</span>
+      </div>
+      <div class="chat-item-preview">${preview}</div>
+    `;
+        div.onclick = () => openInternalChat(agent.id, agent.name);
+        list.appendChild(div);
+      });
+    }
+
+    async function openInternalChat(agentId, agentName) {
+      selectedInternalAgent = agentId;
+
+      // load messages
+      const res = await fetch(`/api/internal/${agentId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      internalHistory[agentId] = await res.json();
+
+      // make sure chat-area is visible (agents tab hides it)
+      document.querySelector('.chat-area').style.display = 'flex';
+      document.getElementById('agents-area').style.display = 'none';
+
+      // show chat panel
+      document.getElementById('chat-empty').style.display = 'none';
+      document.getElementById('chat-main').style.display = 'flex';
+      document.getElementById('chat-phone').textContent = agentName;
+      document.getElementById('chat-avatar').textContent = agentName.charAt(0).toUpperCase();
+      document.getElementById('chat-sub').textContent = 'Internal chat';
+      document.getElementById('reply-box').style.display = 'flex';
+      document.getElementById('close-btn').style.display = 'block';
+      document.getElementById('close-btn').textContent = 'Back to Agents';
+      document.getElementById('close-btn').onclick = closeInternalChat;
+
+      renderInternalMessages(agentId);
+      renderAgentChatList();
+    }
+    function closeInternalChat() {
+      selectedInternalAgent = null;
+      document.getElementById('chat-empty').style.display = 'flex';
+      document.getElementById('chat-main').style.display = 'none';
+      document.getElementById('close-btn').textContent = 'Close chat';
+      document.getElementById('close-btn').onclick = closeChat;
+
+      // restore agents tab layout
+      document.querySelector('.chat-area').style.display = 'none';
+      document.getElementById('agents-area').style.display = 'flex';
+      document.getElementById('nav-agents').classList.add('active');
+      document.getElementById('nav-chat').classList.remove('active');
+    }
+
+    function renderInternalMessages(agentId) {
+      const box = document.getElementById('messages');
+      box.innerHTML = '';
+      const msgs = internalHistory[agentId] || [];
+      let lastDate = null;
+
+      msgs.forEach(msg => {
+        const msgDate = new Date(msg.created_at);
+        const dateStr = msgDate.toLocaleDateString('en-US', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+          timeZone: 'Asia/Jakarta'
+        });
+
+        if (dateStr !== lastDate) {
+          lastDate = dateStr;
+          const today = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+            timeZone: 'Asia/Jakarta'
+          });
+          const banner = document.createElement('div');
+          banner.className = 'date-banner';
+          banner.innerHTML = `<span>${dateStr === today ? 'Today' : dateStr}</span>`;
+          box.appendChild(banner);
+        }
+
+        const time = msgDate.toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+        });
+
+        const isMe = msg.from_id === 'owner';
+        const div = document.createElement('div');
+        div.className = `msg ${isMe ? 'agent' : 'customer'}`;
+        div.innerHTML = `
+      <div class="msg-bubble">${msg.text}</div>
+      <div class="msg-time">${time}</div>
+    `;
         box.appendChild(div);
       });
 
@@ -2644,21 +3541,131 @@
 
       const input = document.getElementById('reply-input');
       const text = input.value.trim();
-      if (!text || !selectedPhone) return;
+      if (!text) return;
+      input.value = '';
+
+      // internal chat mode
+      if (selectedInternalAgent) {
+        // owner sends to agent, agent sends to 'owner'
+        const toId = agentInfo.role === 'owner' ? selectedInternalAgent : 'owner';
+        fetch('/api/internal/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ toId, text })
+        });
+        return;
+      }
+
+      if (!selectedPhone) return;
 
       if (agentInfo.role === 'owner') {
-        // owner uses REST endpoint
         fetch('/api/owner-reply', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({ phone: selectedPhone, text })
         });
       } else {
-        // agents use socket
         socket.emit('agent_reply', { to: selectedPhone, text });
       }
+    }
 
-      input.value = '';
+    // Socket — receive internal messages live
+    socket.on('internal_message', ({ fromId, fromName, toId, text, created_at }) => {
+      const myId = agentInfo.id;
+      const isOwner = agentInfo.role === 'owner';
+
+      if (isOwner) {
+        // figure out which agent this conversation belongs to
+        const agentId = fromId === 'owner' ? toId : fromId;
+        if (!internalHistory[agentId]) internalHistory[agentId] = [];
+        internalHistory[agentId].push({ from_id: fromId, from_name: fromName, to_id: toId, text, created_at });
+
+        // re-render if this chat is currently open
+        if (selectedInternalAgent === agentId) renderInternalMessages(agentId);
+        renderAgentChatList();
+
+        // play sound only if message is from agent (not own message)
+        if (fromId !== 'owner') playNotification();
+
+      } else {
+        // agent side — only process messages involving owner ↔ this agent
+        const isRelevant = (fromId === 'owner' && toId === myId) || (fromId === myId && toId === 'owner');
+        if (!isRelevant) return;
+
+        if (!internalHistory['owner']) internalHistory['owner'] = [];
+        internalHistory['owner'].push({ from_id: fromId, from_name: fromName, to_id: toId, text, created_at });
+
+        // re-render if chat is open
+        if (selectedInternalAgent === 'owner') renderAgentInternalMessages();
+        renderSidebar(); // refresh pinned owner box preview
+
+        // play sound only if message is from owner (not own message)
+        if (fromId === 'owner') playNotification();
+      }
+    });
+
+    async function openAgentInternalChat() {
+      selectedInternalAgent = 'owner';
+      selectedPhone = null;
+
+      // reload messages
+      const res = await fetch(`/api/internal/${agentInfo.id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      internalHistory['owner'] = await res.json();
+
+      document.getElementById('chat-empty').style.display = 'none';
+      document.getElementById('chat-main').style.display = 'flex';
+      document.getElementById('chat-phone').textContent = 'CS Dashboard';
+      document.getElementById('chat-avatar').textContent = '👑';
+      document.getElementById('chat-sub').textContent = 'Internal chat with Owner';
+      document.getElementById('reply-box').style.display = 'flex';
+      document.getElementById('close-btn').style.display = 'none'; // agent can't close this
+
+      renderAgentInternalMessages();
+      renderSidebar();
+    }
+
+    function renderAgentInternalMessages() {
+      const box = document.getElementById('messages');
+      box.innerHTML = '';
+      const msgs = internalHistory['owner'] || [];
+      let lastDate = null;
+
+      msgs.forEach(msg => {
+        const msgDate = new Date(msg.created_at);
+        const dateStr = msgDate.toLocaleDateString('en-US', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+          timeZone: 'Asia/Jakarta'
+        });
+
+        if (dateStr !== lastDate) {
+          lastDate = dateStr;
+          const today = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+            timeZone: 'Asia/Jakarta'
+          });
+          const banner = document.createElement('div');
+          banner.className = 'date-banner';
+          banner.innerHTML = `<span>${dateStr === today ? 'Today' : dateStr}</span>`;
+          box.appendChild(banner);
+        }
+
+        const time = msgDate.toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+        });
+
+        const isMe = msg.from_id === agentInfo.id;
+        const div = document.createElement('div');
+        div.className = `msg ${isMe ? 'agent' : 'customer'}`;
+        div.innerHTML = `
+      <div class="msg-bubble">${msg.text}</div>
+      <div class="msg-time">${time}</div>
+    `;
+        box.appendChild(div);
+      });
+
+      box.scrollTop = box.scrollHeight;
     }
 
     async function uploadAndSendImage(file) {
@@ -2693,6 +3700,36 @@
       sendBtn.disabled = !isOnline;
       sendBtn.textContent = 'Send';
       imageBtn.disabled = !isOnline;
+    }
+
+    function getChatTimestamp(isoString) {
+      if (!isoString) return '';
+
+      const msgDate = new Date(isoString);
+      const now = new Date();
+
+      const toJakarta = (d) => new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+      const msgJkt = toJakarta(msgDate);
+      const nowJkt = toJakarta(now);
+
+      const msgDay = new Date(msgJkt.getFullYear(), msgJkt.getMonth(), msgJkt.getDate());
+      const nowDay = new Date(nowJkt.getFullYear(), nowJkt.getMonth(), nowJkt.getDate());
+      const diffDays = Math.round((nowDay - msgDay) / 86400000);
+
+      if (diffDays === 0) {
+        // today — show 24h time
+        return msgJkt.toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', hour12: false
+        });
+      } else if (diffDays === 1) {
+        return 'Yesterday';
+      } else if (diffDays < 7) {
+        // within a week — show day name
+        return msgJkt.toLocaleDateString('en-US', { weekday: 'short' });
+      } else {
+        // older — show date
+        return msgJkt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      }
     }
 
     async function closeChat() {
